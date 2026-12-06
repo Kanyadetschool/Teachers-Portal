@@ -8,20 +8,54 @@
    - Read/unread + category prefs persist in localStorage
    ============================================================ */
 
+(function () {
+if (window.KANYADET_NEWS_DISABLED === true) return; // host page can opt out entirely
+
 var READ_KEY = 'kanyadetReadNewsHeadlines';
 var PREFS_KEY = 'kanyadetNewsCategoryPrefs';
 var LAST_VISIT_KEY = 'kanyadetNewsLastVisit';
 var SOUND_PREF_KEY = 'kanyadetNewsSoundEnabled';
+var TOAST_PREF_KEY = 'kanyadetNewsToastsEnabled';
+var CACHE_KEY = 'kanyadetNewsCache';
+var CACHE_TTL_MS = 14 * 60 * 1000;   // reuse cached stories for 14 minutes
+var REFRESH_MS = 15 * 60 * 1000;     // background refresh while the tab is open
+var READ_CAP = 400;                  // max read headlines remembered
+var TOAST_VISIBLE_MS = 8000;         // how long a news card stays on screen
+var TOAST_GAP_MS = 30000;            // quiet gap between cards
+// Optional: URL of ONE pre-merged JSON file (array of {category,title,link,pubDate}, or
+// {items:[...]}) produced by a Cloud Function / scheduled job. When set, the widget uses it
+// first and only falls back to the many feed requests below if it fails.
+var NEWS_AGGREGATE_URL = '';
 var SAVED_KEY = 'kanyadetNewsSaved';
-var CATEGORY_PRIORITY = ['Education', 'MOE', 'TSC', 'General', 'Politics', 'KNEC', 'Guidelines'];
+var KNOWN_CATS_KEY = 'kanyadetNewsKnownCategories';
+var CATEGORY_PRIORITY = ['Education', 'MOE', 'TSC', 'General', 'Politics', 'KNEC', 'Guidelines', 'Health', 'Business', 'Technology', 'Sports', 'World'];
 
+var GN = '&hl=en-KE&gl=KE&ceid=KE:en';
+var GN_SEARCH = 'https://news.google.com/rss/search?q=';
+var GN_TOPIC = 'https://news.google.com/rss/headlines/section/topic/';
 var NEWS_FEEDS = [
-  { category: 'General',   url: 'https://news.google.com/rss?hl=en-KE&gl=KE&ceid=KE:en', limit: 6 },
-  { category: 'Education', url: 'https://news.google.com/rss/search?q=education+Kenya&hl=en-KE&gl=KE&ceid=KE:en', limit: 4 },
-  { category: 'KNEC',      url: 'https://news.google.com/rss/search?q=KNEC&hl=en-KE&gl=KE&ceid=KE:en', limit: 4 },
-  { category: 'MOE',       url: 'https://news.google.com/rss/search?q=%22Ministry+of+Education%22+Kenya&hl=en-KE&gl=KE&ceid=KE:en', limit: 4 },
-  { category: 'TSC',       url: 'https://news.google.com/rss/search?q=TSC+Kenya+teachers&hl=en-KE&gl=KE&ceid=KE:en', limit: 4 },
-  { category: 'Politics',  url: 'https://news.google.com/rss/search?q=Kenya+politics&hl=en-KE&gl=KE&ceid=KE:en', limit: 4 }
+  { category: 'General',    url: 'https://news.google.com/rss?hl=en-KE&gl=KE&ceid=KE:en', limit: 6 },
+  /* Education — several angles so the category stays fresh */
+  { category: 'Education',  url: GN_SEARCH + 'education+Kenya' + GN, limit: 4 },
+  { category: 'Education',  url: GN_SEARCH + 'CBC+OR+%22Junior+School%22+Kenya+curriculum' + GN, limit: 4 },
+  { category: 'Education',  url: GN_SEARCH + 'KCSE+OR+KPSEA+OR+KCPE+Kenya' + GN, limit: 4 },
+  { category: 'Education',  url: GN_SEARCH + 'HELB+OR+university+funding+Kenya' + GN, limit: 3 },
+  { category: 'Education',  url: GN_SEARCH + 'school+capitation+OR+%22school+fees%22+Kenya' + GN, limit: 3 },
+  { category: 'KNEC',       url: GN_SEARCH + 'KNEC' + GN, limit: 4 },
+  { category: 'MOE',        url: GN_SEARCH + '%22Ministry+of+Education%22+Kenya' + GN, limit: 4 },
+  { category: 'TSC',        url: GN_SEARCH + 'TSC+Kenya+teachers' + GN, limit: 4 },
+  { category: 'TSC',        url: GN_SEARCH + 'teachers+promotion+OR+transfer+OR+recruitment+TSC' + GN, limit: 3 },
+  /* Politics */
+  { category: 'Politics',   url: GN_SEARCH + 'Kenya+politics' + GN, limit: 4 },
+  { category: 'Politics',   url: GN_SEARCH + '%22National+Assembly%22+OR+Parliament+OR+Senate+Kenya' + GN, limit: 3 },
+  { category: 'Politics',   url: GN_SEARCH + 'Kenya+government+policy+%22State+House%22' + GN, limit: 3 },
+  { category: 'Politics',   url: GN_SEARCH + 'county+governors+OR+%22county+government%22+Kenya' + GN, limit: 3 },
+  /* More topics */
+  { category: 'Health',     url: GN_TOPIC + 'HEALTH?hl=en-KE&gl=KE&ceid=KE:en', limit: 4 },
+  { category: 'Business',   url: GN_TOPIC + 'BUSINESS?hl=en-KE&gl=KE&ceid=KE:en', limit: 4 },
+  { category: 'Technology', url: GN_TOPIC + 'TECHNOLOGY?hl=en-KE&gl=KE&ceid=KE:en', limit: 4 },
+  { category: 'Sports',     url: GN_TOPIC + 'SPORTS?hl=en-KE&gl=KE&ceid=KE:en', limit: 4 },
+  { category: 'World',      url: GN_TOPIC + 'WORLD?hl=en-KE&gl=KE&ceid=KE:en', limit: 4 }
 ];
 
 // Static fallback — used only if every live fetch fails
@@ -43,7 +77,12 @@ var ICONS = {
   megaphone: '<path d="M3 11v2a2 2 0 0 0 2 2h1l3 5h2l-1-5h4l6 4V6l-6 4H5a2 2 0 0 0-2 1z"/>',
   landmark: '<path d="M3 21h18"/><path d="M5 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="M19 21V10"/><path d="M2 10l10-6 10 6"/>',
   bookmark: '<path d="M6 3h12v18l-6-4-6 4V3z"/>',
-  document: '<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 13h6M9 17h6"/>'
+  document: '<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 13h6M9 17h6"/>',
+  heart: '<path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.65-9.5 9-9.5 9z"/>',
+  trending: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  ball: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c4 3 4 9.8 0 12.8M18.4 5.6c-4 3-4 9.8 0 12.8"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'
 };
 
 var CATEGORY_ICON = {
@@ -53,7 +92,12 @@ var CATEGORY_ICON = {
   MOE: 'flag',
   TSC: 'trophy',
   Politics: 'landmark',
-  Guidelines: 'document'
+  Guidelines: 'document',
+  Health: 'heart',
+  Business: 'trending',
+  Technology: 'chip',
+  Sports: 'ball',
+  World: 'globe'
 };
 
 // Rotates the same blue/teal/gold accents used throughout the site's
@@ -66,13 +110,37 @@ var CATEGORY_ACCENT = {
   MOE: 'blue',
   TSC: 'gold',
   Politics: 'teal',
-  Guidelines: 'gold'
+  Guidelines: 'gold',
+  Health: 'teal',
+  Business: 'gold',
+  Technology: 'blue',
+  Sports: 'teal',
+  World: 'blue'
 };
 
 function iconSvg(name) {
   var paths = ICONS[name] || ICONS.bell;
   return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +
     'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+}
+
+/* ---------- link safety + item normalising ---------- */
+function safeLink(link) {
+  if (!link) return null;
+  try {
+    var u = new URL(String(link), location.href);
+    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.toString() : null;
+  } catch (e) { return null; }
+}
+
+function cleanItem(raw) {
+  if (!raw || typeof raw.title !== 'string' || !raw.title.trim()) return null;
+  return {
+    category: String(raw.category || 'General'),
+    title: raw.title.trim(),
+    link: safeLink(raw.link),
+    pubDate: raw.pubDate || null
+  };
 }
 
 /* ---------- read tracking ---------- */
@@ -85,7 +153,8 @@ function markHeadlineRead(title) {
   var read = getReadHeadlines();
   if (read.indexOf(title) === -1) {
     read.push(title);
-    localStorage.setItem(READ_KEY, JSON.stringify(read));
+    if (read.length > READ_CAP) read = read.slice(-READ_CAP); // keep storage bounded
+    try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch (e) {}
   }
 }
 
@@ -93,21 +162,61 @@ function isRead(title) {
   return getReadHeadlines().indexOf(title) !== -1;
 }
 
-/* ---------- saved/bookmarked headlines ---------- */
+/* ---------- saved/bookmarked headlines ----------
+   Whole stories are saved (not just titles) so they stay available in the Saved tab
+   after they drop out of the live feeds. Older title-only entries are still read and
+   upgraded as soon as the same story shows up in the feeds again. */
+function getSavedItems() {
+  try {
+    var raw = JSON.parse(localStorage.getItem(SAVED_KEY)) || [];
+    return raw.map(function (e) {
+      if (typeof e === 'string') return { category: 'General', title: e, link: null, pubDate: null, legacy: true };
+      return cleanItem(e);
+    }).filter(Boolean);
+  } catch (e) { return []; }
+}
+
+function writeSaved(list) {
+  var out = list.map(function (e) {
+    return e.legacy ? e.title : { category: e.category, title: e.title, link: e.link, pubDate: e.pubDate };
+  });
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(out)); } catch (e) {}
+}
+
 function getSavedHeadlines() {
-  try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || []; }
-  catch (e) { return []; }
+  return getSavedItems().map(function (i) { return i.title; });
 }
 
 function isSaved(title) {
   return getSavedHeadlines().indexOf(title) !== -1;
 }
 
-function toggleSaved(title) {
-  var saved = getSavedHeadlines();
-  var idx = saved.indexOf(title);
-  if (idx === -1) { saved.push(title); } else { saved.splice(idx, 1); }
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(saved)); } catch (e) {}
+function toggleSaved(item) {
+  var saved = getSavedItems();
+  var idx = -1;
+  saved.forEach(function (s, i) { if (s.title === item.title) idx = i; });
+  if (idx === -1) {
+    saved.push({ category: item.category, title: item.title, link: item.link, pubDate: item.pubDate });
+  } else {
+    saved.splice(idx, 1);
+  }
+  writeSaved(saved);
+}
+
+function hydrateSaved(items) {
+  var saved = getSavedItems();
+  var changed = false;
+  saved = saved.map(function (s) {
+    if (!s.legacy) return s;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].title === s.title) {
+        changed = true;
+        return { category: items[i].category, title: items[i].title, link: items[i].link, pubDate: items[i].pubDate };
+      }
+    }
+    return s;
+  });
+  if (changed) writeSaved(saved);
 }
 
 /* ---------- last-visit tracking (for the "new since last visit" divider) ---------- */
@@ -135,6 +244,15 @@ function isSoundEnabled() {
 
 function setSoundEnabled(on) {
   try { localStorage.setItem(SOUND_PREF_KEY, on ? '1' : '0'); } catch (e) {}
+}
+
+function toastsEnabled() {
+  if (window.KANYADET_NEWS_TOASTS === false) return false; // host page can switch pop-ups off
+  return localStorage.getItem(TOAST_PREF_KEY) !== '0';
+}
+
+function setToastsEnabled(on) {
+  try { localStorage.setItem(TOAST_PREF_KEY, on ? '1' : '0'); } catch (e) {}
 }
 
 function playUnreadAlert() {
@@ -183,13 +301,30 @@ function queueUnreadAlert(newCount) {
 function getEnabledCategories() {
   try {
     var stored = JSON.parse(localStorage.getItem(PREFS_KEY));
-    if (stored && stored.length) return stored;
+    if (stored && stored.length) {
+      // Categories added since the visitor last saved their choices start enabled
+      // (they can untick them); categories they already knew about are left as chosen.
+      var known = [];
+      try { known = JSON.parse(localStorage.getItem(KNOWN_CATS_KEY)) || []; } catch (e) {}
+      var fresh = CATEGORY_PRIORITY.filter(function (c) { return known.indexOf(c) === -1; });
+      if (fresh.length) {
+        var legacy = !known.length; // first run of this version: everything before it was already "known"
+        if (!legacy) stored = stored.concat(fresh.filter(function (c) { return stored.indexOf(c) === -1; }));
+        else stored = stored.concat(['Health', 'Business', 'Technology', 'Sports', 'World'].filter(function (c) { return stored.indexOf(c) === -1; }));
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify(stored));
+          localStorage.setItem(KNOWN_CATS_KEY, JSON.stringify(CATEGORY_PRIORITY));
+        } catch (e) {}
+      }
+      return stored;
+    }
   } catch (e) {}
   return CATEGORY_PRIORITY.slice();
 }
 
 function saveEnabledCategories(list) {
   localStorage.setItem(PREFS_KEY, JSON.stringify(list));
+  try { localStorage.setItem(KNOWN_CATS_KEY, JSON.stringify(CATEGORY_PRIORITY)); } catch (e) {}
 }
 
 function sortByCategoryPriority(items) {
@@ -229,30 +364,39 @@ function injectStyles() {
     '--nw-chip:#f3f5f8;--nw-border:rgba(20,30,45,.08);--nw-border-strong:rgba(20,30,45,.14);' +
     '--nw-text:#101c2c;--nw-text2:#5b6472;--nw-text3:#98a0ac;' +
     '--nw-card-shadow:0 20px 48px -16px rgba(30,50,80,.26),0 6px 16px -8px rgba(41,128,185,.14);}' +
-    /* toast card (bottom-right ticker) */
-    '.toast{position:fixed;left:5px;top:0px;z-index:10;min-height:86px;' +
+    /* news card (top-centre ticker). Prefixed .nw-toast* so it can never clash
+       with the host page's own .toast / .toast-* classes. Slides down from above. */
+    '.nw-toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:2900;min-height:86px;' +
+    'width:max-content;max-width:min(420px,calc(100vw - 24px));box-sizing:border-box;' +
     'background:linear-gradient(160deg,#ffffff,#f8f1e3 130%);' +
-    'border-radius:18px;padding:12px 16px 12px 14px;display:flex;align-items:center;gap:12px;' +
+    'border-radius:18px;padding:12px 36px 12px 14px;display:flex;align-items:center;gap:12px;' +
     'border:1px solid var(--nw-border-strong);box-shadow:var(--nw-card-shadow);' +
-    'max-width:320px;font-family:"Plus Jakarta Sans",-apple-system,sans-serif;opacity:0;transform:translateY(12px);' +
-    'transition:opacity .35s ease,transform .35s ease;cursor:default;overflow:hidden;}' +
-    '.toast::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;' +
+    'font-family:"Plus Jakarta Sans",-apple-system,sans-serif;' +
+    'opacity:0;pointer-events:none;transform:translate(-50%,calc(-100% - 40px));' +
+    'transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .45s ease;cursor:default;overflow:hidden;will-change:transform,opacity;}' +
+    '.nw-toast::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;' +
     'background:linear-gradient(90deg,var(--nw-blue),var(--nw-teal) 55%,var(--nw-gold));}' +
-    '.toast.clickable{cursor:pointer;}' +
-    '.toast-enter{opacity:1;transform:translateY(0);}' +
-    '.toast-exit{opacity:0;transform:translateY(12px);}' +
-    '.toast-icon{width:38px;height:38px;border-radius:50%;' +
+    '.nw-toast.clickable{cursor:pointer;}' +
+    '.nw-toast.nw-toast-enter{opacity:1;pointer-events:auto;transform:translate(-50%,0);}' +
+    '@media (prefers-reduced-motion:reduce){.nw-toast{transition:opacity .2s ease;transform:translate(-50%,0);}}' +
+    '.nw-toast-icon{width:38px;height:38px;border-radius:50%;' +
     'background:linear-gradient(135deg,var(--nw-blue),var(--nw-blue-dk));' +
     'display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;}' +
-    '.toast-text{flex:1;min-width:0;}' +
-    '.toast-title{font-weight:700;font-size:13.5px;margin:0;color:var(--nw-text);' +
+    '.nw-toast-text{flex:1;min-width:0;}' +
+    '.nw-toast-title{font-weight:700;font-size:13.5px;margin:0;color:var(--nw-text);' +
     'line-height:1.35;font-family:"Plus Jakarta Sans",-apple-system,sans-serif;}' +
-    '.toast-time{font-size:11.5px;color:var(--nw-text3);margin:2px 0 0;font-family:"Plus Jakarta Sans",-apple-system,sans-serif;}' +
+    '.nw-toast-time{font-size:11.5px;color:var(--nw-text3);margin:2px 0 0;font-family:"Plus Jakarta Sans",-apple-system,sans-serif;}' +
+    '.nw-toast-close{position:absolute;top:8px;right:8px;width:24px;height:24px;border:none;border-radius:50%;background:transparent;color:var(--nw-text3);font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}' +
+    '.nw-toast-close:hover,.nw-toast-close:focus-visible{background:var(--nw-chip);color:var(--nw-text);outline:none;}' +
     /* bell icon + dropdown — same soft gradient card as the notice */
-    '#newsWidgetIcon { position: fixed; bottom: 200px; right: 25px; width: 58px; height: 58px; border: none; border-radius: 50%; background: linear-gradient(135deg,var(--nw-blue),var(--nw-blue-dk)); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10060; box-shadow: 0 10px 24px -6px rgba(41,128,185,.45); }' +
+    '#newsWidgetIcon { position: fixed; bottom: 200px; right: 25px; width: 58px; height: 58px; padding: 0; border: none; border-radius: 50%; background: linear-gradient(135deg,var(--nw-blue),var(--nw-blue-dk)); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10060; box-shadow: 0 10px 24px -6px rgba(41,128,185,.45); }' +
     '.news-badge { position: absolute; top: -3px; right: -3px; background: linear-gradient(135deg,var(--nw-gold),#d9840b); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1; padding: 3px 5px; border-radius: 999px; min-width: 16px; text-align: center; display: none; box-shadow: 0 0 0 2px #fff; }' +
-    '#newsWidgetDropdown { position: fixed; bottom: 84px; right: 16px; width: 320px; max-width: calc(100vw - 32px); max-height: 400px; background: linear-gradient(160deg,#ffffff,#f8f1e3 130%); color: var(--nw-text); border-radius: 22px; box-shadow: var(--nw-card-shadow); z-index:10; display: none; flex-direction: column; overflow: hidden; border: 1px solid var(--nw-border-strong); font-family: "Plus Jakarta Sans", -apple-system, sans-serif; }' +
+    '#newsWidgetDropdown { position: fixed; bottom: 84px; right: 16px; width: 320px; max-width: calc(100vw - 32px); max-height: 400px; background: linear-gradient(160deg,#ffffff,#f8f1e3 130%); color: var(--nw-text); border-radius: 22px; box-shadow: var(--nw-card-shadow); z-index:10050; display: flex; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(14px) scale(.98); transform-origin: bottom right; transition: opacity .25s ease, transform .35s cubic-bezier(.22,1,.36,1), visibility 0s linear .35s; flex-direction: column; overflow: hidden; border: 1px solid var(--nw-border-strong); font-family: "Plus Jakarta Sans", -apple-system, sans-serif; }' +
     '#newsWidgetDropdown::before { content: ""; display: block; height: 4px; flex-shrink: 0; background: linear-gradient(90deg,var(--nw-blue),var(--nw-teal) 55%,var(--nw-gold)); }' +
+    '#newsWidgetDropdown.open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity .25s ease, transform .35s cubic-bezier(.22,1,.36,1), visibility 0s; }' +
+    '@media (prefers-reduced-motion: reduce) { #newsWidgetDropdown, #newsWidgetDropdown.open { transition: none; transform: none; } }' +
+    '#newsWidgetIcon:focus-visible, .news-tab:focus-visible, .news-settings-btn:focus-visible, .news-mark-all:focus-visible { outline: 3px solid var(--nw-gold); outline-offset: 2px; }' +
+    '.news-empty { margin: 18px 6px; text-align: center; font-size: 12.5px; color: var(--nw-text2); line-height: 1.5; }' +
     '.news-panel-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 14px; background: transparent; border-bottom: 1px solid var(--nw-border); }' +
     '.news-panel-head h4 { color: var(--nw-text); font-size: 17px; font-weight: 600; margin: 0; font-family: "Fraunces", serif; letter-spacing: -.2px; }' +
     '.news-mark-all { color: var(--nw-blue); font-size: 11.5px; font-weight: 600; cursor: pointer; text-decoration: none; }' +
@@ -323,6 +467,8 @@ function parseKnecHtml(html, category, label) {
     var href = a.getAttribute('href');
     if (!href) return;
     try { href = new URL(href, KNEC_ORIGIN).toString(); } catch (e) { return; }
+    href = safeLink(href);
+    if (!href) return;
 
     var title = extractKnecTitle(a, label);
     if (!title || seen[title]) return;
@@ -374,6 +520,18 @@ function fetchAllKnecPages() {
 }
 
 function fetchAllNews() {
+  if (!NEWS_AGGREGATE_URL) return fetchAllNewsFromFeeds();
+  return fetch(NEWS_AGGREGATE_URL, { cache: 'no-store' })
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      var list = ((Array.isArray(data) ? data : data && data.items) || []).map(cleanItem).filter(Boolean);
+      if (!list.length) throw new Error('empty');
+      return list;
+    })
+    .catch(function () { return fetchAllNewsFromFeeds(); });
+}
+
+function fetchAllNewsFromFeeds() {
   var fetches = NEWS_FEEDS.map(function (feed) {
     var apiUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url);
     return fetch(apiUrl)
@@ -381,13 +539,13 @@ function fetchAllNews() {
       .then(function (data) {
         if (data.status === 'ok' && data.items && data.items.length) {
           return data.items.slice(0, feed.limit).map(function (item) {
-            return {
+            return cleanItem({
               category: feed.category,
               title: item.title,
               link: item.link,
               pubDate: item.pubDate
-            };
-          });
+            });
+          }).filter(Boolean);
         }
         return [];
       })
@@ -413,51 +571,111 @@ function fetchAllNews() {
   });
 }
 
-/* ---------- toast ticker (bottom-right, cycles continuously) ---------- */
-var toastCycleIndex = 0;
+/* ---------- news ticker (top-centre, slides down, cycles continuously) ----------
+   Reads the live story list each time, shows newest unread stories first, skips ones
+   already read, pauses on hover/focus, can be dismissed, and waits while the tab is hidden. */
+var newsItems = [];
+var shownThisSession = {};
 
-function displayNextToast(allItems) {
-  var pool = allItems.filter(function (item) {
-    return getEnabledCategories().indexOf(item.category) !== -1;
+function itemTimeMs(item) {
+  return item.pubDate ? new Date(item.pubDate).getTime() || 0 : 0;
+}
+
+function pickToastItem() {
+  var enabled = getEnabledCategories();
+  var pool = newsItems.filter(function (item) {
+    return enabled.indexOf(item.category) !== -1 && !isRead(item.title);
   });
-  if (!pool.length) {
-    setTimeout(function () { displayNextToast(allItems); }, 30000);
+  if (!pool.length) return null;
+  pool.sort(function (a, b) {
+    return (itemTimeMs(b) - itemTimeMs(a)) ||
+      (CATEGORY_PRIORITY.indexOf(a.category) - CATEGORY_PRIORITY.indexOf(b.category));
+  });
+  var fresh = pool.filter(function (item) { return !shownThisSession[item.title]; });
+  if (!fresh.length) { shownThisSession = {}; fresh = pool; } // everything shown once — start a new round
+  return fresh[0];
+}
+
+function scheduleNextToast(delay) {
+  setTimeout(showNextToast, delay);
+}
+
+function showNextToast() {
+  if (!toastsEnabled()) { scheduleNextToast(60000); return; }
+  if (document.hidden) {
+    document.addEventListener('visibilitychange', function onVisible() {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', onVisible);
+      scheduleNextToast(2000);
+    });
     return;
   }
-
-  var item = pool[toastCycleIndex % pool.length];
-  toastCycleIndex++;
+  var item = pickToastItem();
+  if (!item) { scheduleNextToast(5 * 60000); return; }
+  shownThisSession[item.title] = true;
 
   var el = document.createElement('div');
-  el.className = 'toast' + (item.link ? ' clickable' : '');
+  el.className = 'nw-toast' + (item.link ? ' clickable' : '');
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
   el.innerHTML =
-    '<div class="toast-icon">' + iconSvg(CATEGORY_ICON[item.category] || 'bell') + '</div>' +
-    '<div class="toast-text">' +
-      '<p class="toast-title"></p>' +
-      '<p class="toast-time"></p>' +
-    '</div>';
-  el.querySelector('.toast-title').textContent = item.title; // safe text insert
-  el.querySelector('.toast-time').textContent = timeAgo(item.pubDate);
+    '<div class="nw-toast-icon">' + iconSvg(CATEGORY_ICON[item.category] || 'bell') + '</div>' +
+    '<div class="nw-toast-text">' +
+      '<p class="nw-toast-title"></p>' +
+      '<p class="nw-toast-time"></p>' +
+    '</div>' +
+    '<button type="button" class="nw-toast-close" aria-label="Dismiss news">\u00d7</button>';
+  el.querySelector('.nw-toast-title').textContent = item.title; // safe text insert
+  el.querySelector('.nw-toast-time').textContent = timeAgo(item.pubDate);
+
+  var remaining = TOAST_VISIBLE_MS, startedAt = 0, hideTimer = null, closed = false;
+  function startHide() {
+    startedAt = Date.now();
+    hideTimer = setTimeout(close, remaining);
+  }
+  function pauseHide() {
+    if (!hideTimer) return;
+    clearTimeout(hideTimer);
+    hideTimer = null;
+    remaining = Math.max(2000, remaining - (Date.now() - startedAt));
+  }
+  function close() {
+    if (closed) return;
+    closed = true;
+    clearTimeout(hideTimer);
+    el.classList.remove('nw-toast-enter'); // slides back up and fades out
+    setTimeout(function () {
+      el.remove();
+      scheduleNextToast(TOAST_GAP_MS);
+    }, 700); // exit animation duration
+  }
+
+  el.addEventListener('mouseenter', pauseHide);
+  el.addEventListener('focusin', pauseHide);
+  el.addEventListener('mouseleave', function () { if (!closed && !hideTimer) startHide(); });
+  el.addEventListener('focusout', function () { if (!closed && !hideTimer) startHide(); });
+  el.querySelector('.nw-toast-close').addEventListener('click', function (event) {
+    event.stopPropagation();
+    close();
+  });
   if (item.link) {
     el.addEventListener('click', function () {
       markHeadlineRead(item.title);
+      updateUnreadUI(newsItems);
       window.open(item.link, '_blank', 'noopener');
+      close();
     });
   }
   document.body.appendChild(el);
 
-  requestAnimationFrame(function () { el.classList.add('toast-enter'); });
-
-  setTimeout(function () {
-    el.classList.remove('toast-enter');
-    setTimeout(function () {
-      el.classList.add('toast-exit');
-      setTimeout(function () {
-        el.remove();
-        displayNextToast(allItems); // keep the ticker looping
-      }, 1000); // exit animation duration
-    }, 30000); // hold time before exit
-  }, 8000); // entrance animation duration
+  // Two frames so the browser paints the hidden (off-screen) state first —
+  // that is what makes the slide-down transition actually animate.
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      el.classList.add('nw-toast-enter');
+      startHide();
+    });
+  });
 }
 
 /* ---------- bell icon + dropdown ---------- */
@@ -479,34 +697,51 @@ function renderBadge(unreadCount) {
 }
 
 function buildIconAndDropdown() {
-  var icon = document.createElement('div');
+  var icon = document.createElement('button');
+  icon.type = 'button';
   icon.id = 'newsWidgetIcon';
+  icon.setAttribute('aria-label', 'Open news');
+  icon.setAttribute('aria-haspopup', 'dialog');
+  icon.setAttribute('aria-expanded', 'false');
   icon.innerHTML = iconSvg('bell');
   document.body.appendChild(icon);
 
   var dropdown = document.createElement('div');
   dropdown.id = 'newsWidgetDropdown';
+  dropdown.setAttribute('role', 'dialog');
+  dropdown.setAttribute('aria-label', 'News');
+  dropdown.setAttribute('aria-hidden', 'true');
   dropdown.innerHTML =
     '<div class="news-panel-head"><h4>News</h4>' +
       '<span style="display:flex; align-items:center; gap:12px;">' +
-        '<button class="news-settings-btn" type="button" aria-label="Choose categories">Categories</button>' +
-        '<span class="news-mark-all">Mark all as read</span>' +
+        '<button class="news-settings-btn" type="button" aria-label="Choose categories" aria-expanded="false">Categories</button>' +
+        '<span class="news-mark-all" role="button" tabindex="0">Mark all as read</span>' +
       '</span>' +
     '</div>' +
     '<div class="news-settings-panel"></div>' +
-    '<div class="news-tabs"></div>' +
+    '<div class="news-tabs" role="tablist" aria-label="News categories"></div>' +
     '<div class="news-list"></div>';
   document.body.appendChild(dropdown);
 
-  icon.addEventListener('click', function () {
-    var opening = dropdown.style.display !== 'flex';
-    dropdown.style.display = opening ? 'flex' : 'none';
-    if (opening) updateLastVisitTimestamp();
-  });
+  function isOpen() { return dropdown.classList.contains('open'); }
+  function setOpen(open) {
+    dropdown.classList.toggle('open', open);
+    icon.setAttribute('aria-expanded', open ? 'true' : 'false');
+    icon.setAttribute('aria-label', open ? 'Close news' : 'Open news');
+    dropdown.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) updateLastVisitTimestamp();
+  }
+
+  icon.addEventListener('click', function () { setOpen(!isOpen()); });
 
   document.addEventListener('click', function (event) {
-    if (!dropdown.contains(event.target) && !icon.contains(event.target)) {
-      dropdown.style.display = 'none';
+    if (isOpen() && !dropdown.contains(event.target) && !icon.contains(event.target)) setOpen(false);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && isOpen()) {
+      setOpen(false);
+      icon.focus();
     }
   });
 
@@ -527,6 +762,15 @@ function renderNewsPanel(items, dropdown, sessionBoundary) {
 
   function renderItemsList(list) {
     listEl.innerHTML = '';
+    if (!list.length) {
+      var empty = document.createElement('p');
+      empty.className = 'news-empty';
+      empty.textContent = activeFilter === 'Saved'
+        ? 'No saved stories yet. Tap the bookmark on a story to keep it here.'
+        : 'No stories to show right now.';
+      listEl.appendChild(empty);
+      return;
+    }
     var sorted = list.slice().sort(function (a, b) { return itemTime(b) - itemTime(a); });
     var seenNew = false;
     var dividerInserted = false;
@@ -545,8 +789,9 @@ function renderNewsPanel(items, dropdown, sessionBoundary) {
       var el = document.createElement('a');
       var unread = !isRead(item.title);
       el.className = 'news-item' + (unread ? ' unread' : '');
-      el.href = item.link || '#';
-      el.target = item.link ? '_blank' : '_self';
+      var href = safeLink(item.link);
+      el.href = href || '#';
+      el.target = href ? '_blank' : '_self';
       el.rel = 'noopener';
       var metaBits = [];
       if (sourceFromLink(item.link)) metaBits.push(sourceFromLink(item.link));
@@ -580,7 +825,7 @@ function renderNewsPanel(items, dropdown, sessionBoundary) {
       pinBtn.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
-        toggleSaved(item.title);
+        toggleSaved(item);
         var nowSaved = isSaved(item.title);
         pinBtn.classList.toggle('pinned', nowSaved);
         pinBtn.setAttribute('aria-label', nowSaved ? 'Remove from saved' : 'Save for later');
@@ -600,7 +845,7 @@ function renderNewsPanel(items, dropdown, sessionBoundary) {
   function renderList(filterCat) {
     activeFilter = filterCat;
     if (filterCat === 'Saved') {
-      renderItemsList(items.filter(function (item) { return isSaved(item.title); }));
+      renderItemsList(getSavedItems());
       return;
     }
     var enabled = getEnabledCategories();
@@ -616,18 +861,26 @@ function renderNewsPanel(items, dropdown, sessionBoundary) {
     tabsEl.innerHTML = '';
     var enabled = getEnabledCategories();
     var cats = ['All'].concat(CATEGORY_PRIORITY.filter(function (c) { return enabled.indexOf(c) !== -1; })).concat(['Saved']);
-    cats.forEach(function (cat, i) {
+    if (cats.indexOf(activeFilter) === -1) activeFilter = 'All'; // keep the open tab across refreshes
+    cats.forEach(function (cat) {
       var tab = document.createElement('button');
-      tab.className = 'news-tab' + (i === 0 ? ' active' : '');
+      tab.type = 'button';
+      tab.className = 'news-tab' + (cat === activeFilter ? ' active' : '');
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', cat === activeFilter ? 'true' : 'false');
       tab.textContent = cat;
       tab.addEventListener('click', function () {
-        tabsEl.querySelectorAll('.news-tab').forEach(function (t) { t.classList.remove('active'); });
+        tabsEl.querySelectorAll('.news-tab').forEach(function (t) {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
         tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
         renderList(cat);
       });
       tabsEl.appendChild(tab);
     });
-    renderList('All');
+    renderList(activeFilter);
   }
 
   function renderSettings() {
@@ -657,8 +910,18 @@ function renderNewsPanel(items, dropdown, sessionBoundary) {
       settingsPanel.appendChild(label);
     });
 
+    var popupLabel = document.createElement('label');
+    popupLabel.className = 'news-sound-toggle';
+    var popupCheckbox = document.createElement('input');
+    popupCheckbox.type = 'checkbox';
+    popupCheckbox.checked = toastsEnabled();
+    popupCheckbox.disabled = window.KANYADET_NEWS_TOASTS === false;
+    popupCheckbox.addEventListener('change', function () { setToastsEnabled(popupCheckbox.checked); });
+    popupLabel.appendChild(popupCheckbox);
+    popupLabel.appendChild(document.createTextNode('Show news pop-ups'));
+    settingsPanel.appendChild(popupLabel);
+
     var soundLabel = document.createElement('label');
-    soundLabel.className = 'news-sound-toggle';
     var soundCheckbox = document.createElement('input');
     soundCheckbox.type = 'checkbox';
     soundCheckbox.checked = isSoundEnabled();
@@ -672,9 +935,11 @@ function renderNewsPanel(items, dropdown, sessionBoundary) {
   }
 
   settingsBtn.addEventListener('click', function () {
-    settingsPanel.classList.toggle('open');
+    var open = settingsPanel.classList.toggle('open');
+    settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
+  hydrateSaved(items);
   renderSettings();
   renderTabs();
 
@@ -683,6 +948,16 @@ function renderNewsPanel(items, dropdown, sessionBoundary) {
     listEl.querySelectorAll('.news-item').forEach(function (el) { el.classList.remove('unread'); });
     updateUnreadUI(items);
   });
+  dropdown.querySelector('.news-mark-all').addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }
+  });
+
+  // Lets the caller swap in refreshed stories without rebuilding the panel (keeps the open tab).
+  return function update(newItems) {
+    items = newItems;
+    hydrateSaved(items);
+    renderTabs();
+  };
 }
 
 function updateUnreadUI(items) {
@@ -690,20 +965,76 @@ function updateUnreadUI(items) {
   renderBadge(unreadCount);
 }
 
+/* ---------- cache + refresh ---------- */
+function loadCachedNews() {
+  try {
+    var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (c && c.items && c.items.length) {
+      var list = c.items.map(cleanItem).filter(Boolean);
+      if (list.length) return { t: c.t || 0, items: list };
+    }
+  } catch (e) {}
+  return null;
+}
+
+function saveCachedNews(items) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), items: items })); } catch (e) {}
+}
+
+var panelUpdater = null;
+var refreshing = null;
+var initialAlertDone = false;
+var sessionBoundaryValue = 0;
+
+function applyItems(items, persist) {
+  var prev = {};
+  newsItems.forEach(function (i) { prev[i.title] = true; });
+  var hadItems = newsItems.length > 0;
+  newsItems = items;
+  if (persist) saveCachedNews(items);
+  if (panelUpdater) panelUpdater(items);
+  updateUnreadUI(items);
+  if (!initialAlertDone) {
+    initialAlertDone = true;
+    queueUnreadAlert(countNewUnreadSince(items, sessionBoundaryValue));
+  } else if (hadItems) {
+    queueUnreadAlert(items.filter(function (i) { return !prev[i.title] && !isRead(i.title); }).length);
+  }
+}
+
+function refreshNews(force) {
+  var cached = loadCachedNews();
+  if (!force && cached && Date.now() - cached.t < CACHE_TTL_MS) return Promise.resolve();
+  if (refreshing) return refreshing;
+  refreshing = fetchAllNews().then(function (items) {
+    refreshing = null;
+    if (items === FALLBACK_ITEMS) {
+      if (!newsItems.length) applyItems(FALLBACK_ITEMS, false); // never cache the static fallback
+      return;
+    }
+    applyItems(items, true);
+  }).catch(function () { refreshing = null; });
+  return refreshing;
+}
+
 /* ---------- init ---------- */
 function initNewsWidget() {
+  if (window.__kanyadetNewsStarted) return; // never start twice (duplicate script tag / repeated load event)
+  window.__kanyadetNewsStarted = true;
   injectStyles();
-  var sessionBoundary = getLastVisitTimestamp(); // captured before this visit updates it
+  sessionBoundaryValue = getLastVisitTimestamp(); // captured before this visit updates it
   var dropdown = buildIconAndDropdown();
-  fetchAllNews().then(function (items) {
-    renderNewsPanel(items, dropdown, sessionBoundary);
-    updateUnreadUI(items);
-    var newCount = countNewUnreadSince(items, sessionBoundary);
-    if (newCount > 0) {
-      queueUnreadAlert(newCount);
-    }
-    setTimeout(function () { displayNextToast(items); }, 10000); // toast ticker starts after initial delay
-  });
+  panelUpdater = renderNewsPanel([], dropdown, sessionBoundaryValue);
+
+  var cached = loadCachedNews();
+  if (cached) applyItems(cached.items, false); // instant paint from the last visit
+  refreshNews(false);                          // network only if the cache is stale
+
+  setInterval(function () { if (!document.hidden) refreshNews(false); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshNews(false); });
+  setTimeout(showNextToast, 10000); // toast ticker starts after initial delay
 }
 
 window.addEventListener('load', initNewsWidget);
+
+})();
