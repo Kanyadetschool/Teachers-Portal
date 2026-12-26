@@ -476,9 +476,29 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
 <meta property="og:image" content="https://YOUR-DOMAIN/images/logo.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#143f6e">
-<script src="../pull.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/4.8.2/firebase.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/4.8.2/firebase-auth.js"></script>
+    <script src="js/GoogleAuthfireBase.js"></script>
+ <script type="module">
+        import { initAuth } from './js/authChecker.js';
+        document.addEventListener('DOMContentLoaded', () => {
+            const mainContent = document.getElementById('main-content');
+            initAuth().then(() => {
+                mainContent.style.visibility = 'visible';
+            }, () => {
+                // window.location.href = 'https://kanyadet-school-portal.web.app/login.html';
+                window.location.href = 'login.html';
+            });
+        });
+    </script>
+
+    <script  type="module" src="./js/authService.js"></script>
+    <script type="module"  src="./js/GoogleAuthlogin.js"></script>
 </head>
-<body>
+<body id="main-content" style="visibility: hidden;">
+  
+            <div class="container">
+              <div id="main_container" style="display:none;"></div> 
 
 <header class="topbar">
   <div class="scroll-progress" id="scrollProgress"></div>
@@ -549,7 +569,7 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
     <a href="https://kanyadet-school-admin.web.app/" target="_blank" rel="noopener">Admins</a>
     <hr>
     <a href="parents-portal.html">Parent portal</a>
-    <a href="Individual-student-portal.html">Learner portal</a>
+    <a href="https://kanyadet-school-admin.web.app/Report-Cards/Individual-student-portal.html" target="_blank" rel="noopener">Learner portal</a>
     <a href="https://kanyadet-school-admin.web.app/teachers.html" class="btn btn-primary">Sign in</a>
   </nav>
 </header>
@@ -564,7 +584,7 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
         <div class="hero-ctas">
           <a href="https://kanyadet-school-admin.web.app/teachers.html" class="btn btn-primary large">Sign in to your portal</a>
           <a href="parents-portal.html" class="btn btn-ghost large">Parent portal</a>
-          <a href="Individual-student-portal.html" class="btn btn-ghost large">Learner portal</a>
+          <a href="https://kanyadet-school-admin.web.app/Report-Cards/Individual-student-portal.html" target="_blank" rel="noopener" class="btn btn-ghost large">Learner portal</a>
           <a href="#features" class="btn btn-ghost large">See what's inside</a>
           <a href="#progress" class="btn btn-ghost large">📈 Academic progress</a>
         </div>
@@ -1639,12 +1659,10 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
     } catch (e) {}
   });
 
-  // Back to top and reading progress
-  const top = button('topBtn', '↑ Top', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  // Reading progress
   const onScroll = () => {
     const max = root.scrollHeight - innerHeight;
     document.getElementById('scrollBar').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-    top.hidden = scrollY < 600;
   };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -1722,6 +1740,372 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
   toast.querySelector('button').onclick = hide;
 })();
 </script>
+</div>
 
+<style>
+.fab{right:18px;bottom:calc(146px + env(safe-area-inset-bottom,0px));gap:8px}
+.back-to-top-wrap{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+.fab:not(.open)>:not(.dock-toggle){display:none}
+.fab .dock-toggle{order:99;width:52px;height:52px;padding:0;font-size:22px}
+.fab.open>:not(.dock-toggle):not([hidden]){display:flex;align-items:center;gap:10px;padding:4px 8px 4px 16px;background:var(--surface);color:var(--text2);box-shadow:0 4px 14px rgba(0,0,0,.18);text-decoration:none}
+.fab>:not(.dock-toggle)::before{content:attr(data-none);display:none}
+.fab>:not(.dock-toggle)::after{content:"";width:40px;height:40px;border-radius:50%;background:var(--blue-dk) center/20px no-repeat;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.fab .wa::after{background-color:#128c4a}
+.fab :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fab .dock-toggle{font:400 30px/1 sans-serif;width:56px;height:56px}
+#langBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2012h18M12%203a9%209%200%201%200%200%2018%209%209%200%200%200%200-18c5%205%205%2013%200%2018-5-5-5-13%200-18%27/%3E%3C/svg%3E")}
+#installBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%204v11m-5-5%205%205%205-5M5%2020h14%27/%3E%3C/svg%3E")}
+#sizeBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2019%2010%205l6%2014M6%2014h8M19%205v6m-3-3h6%27/%3E%3C/svg%3E")}
+#shareBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2016V4m-5%205%205-5%205%205M5%2013v7h14v-7%27/%3E%3C/svg%3E")}
+#callBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%204h4l2%205-3%202c1%203%203%205%206%206l2-3%205%202v4c-9%201-17-7-16-16%27/%3E%3C/svg%3E")}
+#waBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020l1.500-5A8%208%200%201%201%209%2018.500z%27/%3E%3C/svg%3E")}
+@media print{.fab{display:none}}
+</style>
+<script>
+(() => {
+  const dock = document.querySelector('.fab');
+  if (!dock) return;
+  const t = document.createElement('button');
+  t.type = 'button'; t.className = 'dock-toggle';
+  const set = open => {
+    dock.classList.toggle('open', open);
+    t.textContent = open ? '✕' : '+';
+    t.setAttribute('aria-expanded', open);
+    t.setAttribute('aria-label', open ? 'Close quick actions' : 'Open quick actions');
+  };
+  t.onclick = () => set(!dock.classList.contains('open'));
+  dock.addEventListener('click', e => { if (e.target.closest('#langBtn, #installBtn, #callBtn, #waBtn')) set(false); });
+  document.addEventListener('click', e => { if (!dock.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  dock.appendChild(t);
+  set(false);
+})();
+</script>
+<style>
+#scrollProgress,#scrollBar{display:none}
+.acct{position:relative}
+.acct summary{list-style:none;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--blue-dk);color:#fff;font-weight:800}
+.acct summary::-webkit-details-marker{display:none}
+.acct-pop{position:absolute;right:0;top:46px;z-index:50;width:220px;padding:12px;border-radius:var(--radius-md);background:var(--surface);color:var(--text2);box-shadow:0 10px 30px rgba(0,0,0,.2);display:grid;gap:10px;overflow-wrap:anywhere}
+.acct-pop .acct-logout{position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:100%!important;padding:9px!important;border:1.5px solid var(--blue)!important;border-radius:var(--radius-sm)!important;background:none!important;box-shadow:none!important;color:var(--blue)!important;font:700 14px inherit;font-family:inherit!important;cursor:pointer}
+</style>
+<script>
+(() => {
+  const bar = document.querySelector('.topbar-right');
+  if (!bar || !window.firebase) return;
+  const acct = document.createElement('details');
+  acct.className = 'acct';
+  acct.hidden = true;
+  acct.innerHTML = '<summary aria-label="Account"></summary><div class="acct-pop"><strong></strong></div>';
+  bar.insertBefore(acct, document.getElementById('burgerBtn'));
+  const pop = acct.querySelector('.acct-pop');
+
+  // Move the existing Logout button (keeps its own click handler) into the account menu
+  const adopt = () => {
+    const out = [...document.querySelectorAll('button, a')].find(el => /^\s*log ?out\s*$/i.test(el.textContent) && !pop.contains(el));
+    if (!out) return false;
+    out.classList.add('acct-logout');
+    pop.appendChild(out);
+    return true;
+  };
+  if (!adopt()) {
+    const watch = new MutationObserver(() => { if (adopt()) watch.disconnect(); });
+    watch.observe(document.body, { childList: true, subtree: true });
+  }
+
+  try {
+    firebase.auth().onAuthStateChanged(user => {
+      acct.hidden = !user;
+      document.querySelectorAll('.topbar-right > a.btn-primary, #mobileMenu a.btn-primary').forEach(a => a.style.display = user ? 'none' : '');
+      if (!user) return;
+      const name = user.displayName || user.email || 'Staff';
+      pop.querySelector('strong').textContent = name;
+      acct.querySelector('summary').textContent = name.charAt(0).toUpperCase();
+    });
+  } catch (e) { console.warn('Account menu unavailable', e); }
+
+  document.addEventListener('click', e => { if (!acct.contains(e.target)) acct.open = false; });
+})();
+</script>
+<style>
+#cmd{width:min(520px,92vw);margin:10vh auto auto;padding:0;border:0;border-radius:var(--radius-lg);background:var(--surface);color:var(--text2);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+#cmd{overflow:visible}
+#cmd::backdrop{background:rgba(10,30,50,.55);backdrop-filter:blur(4px)}
+#cmd .row{display:flex;gap:8px;padding:12px}
+#cmd input{flex:1;min-width:0;padding:12px;font:600 16px inherit;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:inherit}
+#cmd ul{list-style:none;margin:0;padding:0 8px 8px;max-height:50vh;overflow:auto}
+#cmd li button{width:100%;text-align:left;padding:11px 12px;border:0;border-radius:var(--radius-sm);background:none;color:inherit;font:600 14px inherit;cursor:pointer}
+#cmd li.on button{background:var(--blue-dk);color:#fff}
+#cmdMic{border:0;background:none;font-size:20px;cursor:pointer}
+#cmdBtn::after{background-image:none;content:"⌘"!important;color:#fff;display:grid;place-items:center;font-size:20px}
+</style>
+<style>
+#kNote{position:fixed;inset:auto;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);margin:0;border:0;z-index:2100;width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:14px;padding:14px 16px 14px 20px;border-radius:18px;color:#fff;background:linear-gradient(135deg,var(--brand-1),var(--brand-2),var(--brand-3));box-shadow:0 16px 40px rgba(0,0,0,.3);text-align:center;line-height:1.35}
+#kNote small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#kNote strong{display:block;font-size:16px}
+#kNote span{display:block;font-size:13px;opacity:.9}
+#kNote button{position:relative;border:0;background:rgba(255,255,255,.18);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;flex-shrink:0;font-size:16px}
+#kNote svg{position:absolute;inset:-6px;width:42px;height:42px;transform:rotate(-90deg);pointer-events:none}
+#kNote circle{fill:none;stroke:#ffd66b;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;}
+#kNote em{display:block;font-size:12px;font-style:normal;font-weight:800;margin-top:3px}
+#kNote .go{width:auto;border-radius:999px;padding:0 12px;font:800 12px inherit;background:#fff;color:var(--brand-1)}
+#kNote .go[hidden]{display:none}
+#kNote i{position:absolute;left:0;bottom:0;height:5px;width:0;background:#ffd66b;transition:width .1s linear}
+#kNote{overflow:hidden}
+</style>
+<script>
+// Universal toast: kNotify(title, detail, ms, { action, auto, onClose })
+window.kNotify = (title, detail = '', ms = 2500, { action, auto, onClose } = {}) => {
+  document.getElementById('kNote')?.remove();
+  const n = document.createElement('div');
+  n.id = 'kNote';
+  n.setAttribute('role', 'status');
+  n.innerHTML = '<div><small>🎤 Voice search</small><strong></strong><span></span><em></em></div><button type="button" class="go" hidden>Open now</button><button type="button" class="x" aria-label="Close">×<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19" pathLength="100"/></svg></button><i></i>';
+  const q = sel => n.querySelector(sel);
+  q('strong').textContent = title;
+  q('span').textContent = detail;
+  let left = ms, hold = false;
+  const stop = () => { clearInterval(tick); n.remove(); };
+  const go = () => { stop(); action(); };
+  if (action) { q('.go').hidden = false; q('.go').onclick = go; }
+  q('.x').onclick = () => { stop(); onClose?.(); };
+  n.onpointerenter = n.onfocusin = () => { hold = true; };
+  n.onpointerleave = n.onfocusout = () => { hold = false; };
+  const tick = setInterval(() => {
+    if (!n.isConnected) return clearInterval(tick);
+    if (!hold) left -= 100;
+    const done = Math.min(1, 1 - left / ms);
+    q('circle').style.strokeDashoffset = 100 * done;
+    q('i').style.width = 100 * done + '%';
+    q('em').textContent = auto ? (hold ? 'Paused' : `Opening in ${Math.max(0, Math.ceil(left / 1000))}s · ${Math.round(100 * done)}%`) : '';
+    if (left <= 0) auto ? go() : stop();
+  }, 100);
+  (document.querySelector('dialog[open]') || document.body).appendChild(n);
+};
+</script>
+<dialog id="cmd" aria-label="Command centre">
+  <div class="row"><input id="cmdIn" placeholder="Search, or type a score like 34/50" autocomplete="off"><button type="button" id="cmdMic" aria-label="Speak">🎤</button></div>
+  <ul id="cmdList"></ul>
+</dialog>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), box = $('cmd'), input = $('cmdIn'), list = $('cmdList'), mic = $('cmdMic');
+  let items = [], shown = [], at = 0, used = {};
+  try { used = JSON.parse(localStorage.getItem('cmdUsed')) || {}; } catch (e) {}
+
+  const collect = () => {
+    const seen = new Map();
+    document.querySelectorAll('a[href], #themeToggle, #langBtn, #sizeBtn, #shareBtn, .acct-logout').forEach(el => {
+      const name = el.id === 'themeToggle' ? 'Toggle dark mode' : el.textContent.replace(/\s+/g, ' ').trim();
+      if (name && !el.hidden && !seen.has(name)) seen.set(name, { name, url: el.tagName === 'A' ? el.href : '', run: () => {
+        if (el.tagName !== 'A' || el.getAttribute('href').startsWith('#')) { el.click(); return true; }
+        const w = window.open(el.href, '_blank');
+        if (w) w.opener = null;
+        return !!w;
+      } });
+    });
+    return [...seen.values()];
+  };
+  const match = (name, q) => { let i = 0; for (const c of name.toLowerCase()) if (c === q[i]) i++; return i === q.length; };
+  const mark = () => [...list.children].forEach((li, i) => { li.className = i === at ? 'on' : ''; if (i === at) li.scrollIntoView({ block: 'nearest' }); });
+  const run = item => {
+    used[item.name] = (used[item.name] || 0) + 1;
+    try { localStorage.setItem('cmdUsed', JSON.stringify(used)); } catch (e) {}
+    box.close();
+    return item.run();
+  };
+  const draw = () => {
+    const q = input.value.toLowerCase().replace(/\s/g, '');
+    const score = q.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+    shown = score && +score[2] > 0
+      ? [{ name: `${input.value} = ${(100 * score[1] / score[2]).toFixed(1)}%`, run: () => {} }]
+      : items.filter(x => match(x.name, q)).sort((a, b) => (used[b.name] || 0) - (used[a.name] || 0));
+    at = 0;
+    list.replaceChildren(...shown.map(item => {
+      const li = document.createElement('li'), b = Object.assign(document.createElement('button'), { type: 'button', textContent: item.name });
+      b.onclick = () => run(item);
+      li.appendChild(b);
+      return li;
+    }));
+    mark();
+  };
+  window.kCommands = collect;
+  const open = () => { if (box.open) return; items = collect(); input.value = ''; draw(); box.showModal(); input.focus(); if (!mic.hidden && mic.onclick) mic.onclick(); };
+
+  input.oninput = draw;
+  input.onkeydown = e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : shown.length - 1)) % (shown.length || 1); mark(); }
+    if (e.key === 'Enter' && shown[at]) { e.preventDefault(); run(shown[at]); }
+  };
+  box.onclick = e => { if (e.target === box) box.close(); };
+  addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); } });
+
+  let heard_, quiet;
+  box.addEventListener('close', () => { quiet = true; if (box.contains(document.getElementById('kNote'))) document.getElementById('kNote').remove(); heard_?.abort(); });
+  input.addEventListener('input', () => { quiet = true; document.getElementById('kNote')?.remove(); heard_?.abort(); });
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Speech) mic.hidden = true;
+  else mic.onclick = () => {
+    heard_?.abort();
+    quiet = false;
+    const r = heard_ = new Speech();
+    r.lang = 'en-KE';
+    r.onresult = e => {
+      const heard = e.results[0][0].transcript.replace(/[.?]$/, '').trim();
+      input.value = heard.replace(/^(please )?(open|go to|show)\s+/i, '');
+      draw();
+      const q = input.value.toLowerCase();
+      if (/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(q)) return window.kNotify(shown[0].name);
+      const has = x => x.name.toLowerCase().includes(q);
+      const item = items.find(x => x.name.toLowerCase() === q) || shown.find(has);
+      if (!q || !item) return window.kNotify('No match for “' + heard + '”', 'Pick from the list or try again');
+      if (/log ?out/i.test(item.name)) return window.kNotify('Tap Logout to confirm');
+      quiet = true;
+      window.kNotify('Opening ' + item.name, 'Hover to pause, × to cancel', 5000, { auto: true, action: () => {
+        if (!run(item) && item.url) location.assign(item.url);
+      } });
+    };
+    r.onend = () => { if (heard_ !== r) return; mic.textContent = '🎤'; if (box.open) input.focus(); if (box.open && !quiet) mic.onclick(); };
+    r.onerror = e => { if (/not-allowed|audio-capture|network/.test(e.error)) { quiet = true; window.kNotify('Microphone unavailable', 'Type instead'); } };
+    mic.textContent = '🔴'; input.focus();
+    r.start();
+  };
+
+  // Visible entry point, so nobody needs to know the shortcut
+  const bell = document.getElementById('notifBtn');
+  if (bell) bell.before(Object.assign(document.createElement('button'), {
+    type: 'button', className: 'icon-btn', textContent: '🔍', title: 'Search or speak (Ctrl+K)', ariaLabel: 'Search or speak',
+    onclick: e => { e.stopPropagation(); open(); }
+  }));
+  const dock = document.querySelector('.fab');
+  if (dock) dock.appendChild(Object.assign(document.createElement('button'), { type: 'button', id: 'cmdBtn', textContent: 'Search', onclick: e => { e.stopPropagation(); dock.querySelector('.dock-toggle').click(); open(); } }));
+})();
+</script>
+<script>
+// What Hey Assistant knows. Public information only: this file can be read by anyone.
+window.SCHOOL_FACTS = [
+  [/deputy/, 'The deputy headteacher is Mr Ambrose Ouma.'],
+  [/senior teacher/, 'The senior teacher is Mr Fredrick Ghana.'],
+  [/head ?teacher|principal/, 'The headteacher is Mr Aggrey Ajwang.'],
+  [/(who|head).*exam/, 'The head of examinations is Mr Jerry Wycliff Owuor.'],
+  [/(who|head).*(ict|computer)/, 'The head of ICT is Mr Wycliff Owino.'],
+  [/where.*(school|you|located)|location/, 'Kanyadet Primary and Junior School is in Akala, Gem, Siaya County.'],
+  [/when.*(start|found|established)|history|how old/, 'Kanyadet was founded in 1970.'],
+  [/what grades|which grades|levels|classes/, 'The school covers pre-primary, lower primary, upper primary and junior school up to Grade 9.'],
+  [/(parent|link).*(child|how)|how.*parent/, 'Parents sign in to the parent portal, then enter their child\u2019s name and UPI number.'],
+  [/(how|help).*(sign ?in|log ?in)/, 'Sign in with the account the school office set up for you.'],
+  [/library|borrow|book loan/, 'In the library system, learners borrow books for 14 days and teachers for 30 days.'],
+  [/(what is|about).*(learner|student) portal/, 'The learner portal looks up a learner by grade and shows their progress card.'],
+  [/(cbc|grading|performance level)|what (is|does) (ee|me|ae|be)/, 'CBC levels are exceeding, meeting, approaching and below expectations.'],
+  [/what can you (do|answer)|help me/, 'I can open school pages, give the time and reopening date, work out percentages, and answer questions about the school.']
+];
+</script>
+<script>
+// Voice assistant: opt-in, no wake phrase, spoken replies
+(() => {
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const bell = document.getElementById('notifBtn'), box = document.getElementById('cmd');
+  if (!Speech || !bell || !box) return;
+  let on = false, rec, talking = false;
+  const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'icon-btn' });
+  bell.before(btn);
+  const paint = () => {
+    btn.textContent = on ? '🔴' : '🎙️';
+    btn.title = btn.ariaLabel = on ? 'Voice assistant is listening. Tap to turn off' : 'Turn on voice assistant';
+    btn.setAttribute('aria-pressed', on);
+  };
+  const stop = () => { const r = rec; rec = null; r?.abort(); };
+  const listen = () => {
+    if (!on || rec || talking || box.open || document.hidden) return;
+    const r = rec = new Speech();
+    r.lang = 'en-KE';
+    r.continuous = true;
+    r.onresult = e => {
+      for (let k = e.resultIndex; k < e.results.length; k++) if (e.results[k].isFinal) hear(e.results[k][0].transcript);
+    };
+    r.onerror = e => { if (/not-allowed|audio-capture/.test(e.error)) { set(false); window.kNotify('Microphone unavailable', 'Allow the microphone and try again'); } };
+    r.onend = () => { if (rec === r) { rec = null; setTimeout(listen, 150); } };
+    r.start();
+  };
+  const say = (text, detail = '') => {
+    window.kNotify(text, detail, 4000);
+    if (!window.speechSynthesis) return;
+    talking = true; stop();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-GB';
+    let finished = false;
+    const done = () => { if (finished) return; finished = true; talking = false; listen(); };
+    u.onend = u.onerror = done;
+    setTimeout(done, 1500 + text.length * 90);
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  };
+  // General knowledge from Wikipedia. School and personal questions are never sent out.
+  const lookUp = async q => {
+    const google = () => window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank') || location.assign('https://www.google.com/search?q=' + encodeURIComponent(q));
+    const unknown = () => { say('I do not know that yet', 'I heard: ' + q); window.kNotify('I do not know that yet', q, 8000, { action: google }); };
+    if (/\b(our|my|kanyadet|teacher|learner|pupil|student|parent)\b/.test(q)) return unknown();
+    const topic = q.replace(/^(please )?(can you )?(tell me about|who|what|when|where|why|how)\s*(is|are|was|were|does|do|did)?\s*(a |an |the )?/, '').trim() || q;
+    window.kNotify('Looking it up…', topic, 8000);
+    try {
+      const url = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=2&gsrsearch=' + encodeURIComponent(topic);
+      const data = await (await fetch(url, { signal: AbortSignal.timeout(7000) })).json();
+      const page = Object.values(data.query?.pages || {})[0];
+      if (!page?.extract) return unknown();
+      if (on) say(page.extract, 'From Wikipedia: ' + page.title);
+    } catch (e) { unknown(); }
+  };
+  const act = q => {
+    const asked = /^(please |can you )*(open|go to|show|take me)\b/.test(q);
+    if (/(stop listening|go to sleep|turn off)/.test(q)) { set(false); return say('Goodbye'); }
+    if (/\btime\b/.test(q) && !/table/.test(q)) return say('It is ' + new Date().toLocaleTimeString('en-KE', { hour: 'numeric', minute: '2-digit' }));
+    if (/(date|what day)/.test(q) && !/term/.test(q)) return say('Today is ' + new Date().toLocaleDateString('en-KE', { weekday: 'long', day: 'numeric', month: 'long' }));
+    if (/reopen|school open/.test(q)) {
+      const days = Math.ceil((new Date(2027, 0, 4) - Date.now()) / 86400000);
+      return say(days > 0 ? `Schools reopen in ${days} ${days === 1 ? 'day' : 'days'}` : 'Schools reopened on 4 January 2027');
+    }
+    const sum = q.match(/(\d+(?:\.\d+)?)\s*(?:\/|out of|over)\s*(\d+(?:\.\d+)?)/);
+    if (sum && +sum[2] > 0) return say(`That is ${(100 * sum[1] / sum[2]).toFixed(1)} percent`);
+    if (/scroll down|go down/.test(q)) return scrollBy({ top: innerHeight * 0.8, behavior: 'smooth' });
+    if (/scroll up|go up/.test(q)) return scrollBy({ top: -innerHeight * 0.8, behavior: 'smooth' });
+    if (/\btop\b/.test(q)) return scrollTo({ top: 0, behavior: 'smooth' });
+    if (/dark|light mode/.test(q)) { document.getElementById('themeToggle')?.click(); return say('Theme changed'); }
+    if (/kiswahili|english|language/.test(q)) { document.getElementById('langBtn')?.click(); return say('Language changed'); }
+    if (/text size|bigger|larger/.test(q)) { document.getElementById('sizeBtn')?.click(); return say('Text size changed'); }
+    const known = !/^(please )?(open|go to|take me)/.test(q) && (window.SCHOOL_FACTS || []).find(f => f[0].test(q));
+    if (known) return say(known[1]);
+    const name = q.replace(/^(please |can you )*(open|go to|show( me)?|take me to)\s+/, '').replace(/^the /, '').trim();
+    const items = window.kCommands().filter(x => !/log ?out/i.test(x.name));
+    const item = items.find(x => x.name.toLowerCase() === name) || (asked && name.length > 2 && items.find(x => x.name.toLowerCase().includes(name)));
+    if (!item) return !asked && /^(who|what|when|where|why|how|which|can|could|is|are|do|does|tell)\b/.test(q) ? lookUp(q) : window.kNotify('I heard: ' + q, 'Try “open Results” or “who is the headteacher”');
+    say('Opening ' + item.name);
+    setTimeout(() => { if (!item.run() && item.url) location.assign(item.url); }, 1500);
+  };
+  const hear = raw => {
+    const text = raw.toLowerCase().replace(/[.,?!]/g, '').trim();
+    const q = text.replace(/^(hey|hi|okay|ok) assist\w*\s*/, '');
+    if (!q) return;
+    // Always answer questions and requests; skip other long talk
+    const question = /^(who|what|when|where|why|how|which|can|could|is|are|do|does|tell|please|open|go|show|take)\b/.test(q);
+    if (!question && q.split(/\s+/).length > 9) return;
+    act(q);
+  };
+  const set = value => {
+    on = value;
+    try { localStorage.setItem('heyAssistant', on ? '1' : ''); } catch (e) {}
+    paint();
+    on ? listen() : stop();
+  };
+  btn.onclick = () => { set(!on); if (on) say('I am listening. Just speak'); };
+  new MutationObserver(() => box.open ? stop() : setTimeout(listen, 500)).observe(box, { attributes: true, attributeFilter: ['open'] });
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : listen());
+  // The search box must take the microphone before its own listener starts
+  const show = box.showModal.bind(box);
+  box.showModal = () => { stop(); show(); };
+  try { on = localStorage.getItem('heyAssistant') === '1'; } catch (e) {}
+  paint();
+  listen();
+})();
+</script>
 </body>
 </html>
