@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanyadet Primary &amp; Junior School — Teacher Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2980b9; --blue-dk:#1a5276; --blue-lt:#5dade2; --blue-glow:rgba(41,128,185,.35);
+  --orange:#e67e22; --orange-dk:#d35400; --gold:#f39c12;
+  --green:#27ae60; --red:#e74c3c;
+  --purple:#8e44ad; --teal:#16a085;
+  --brand-1:#0f4c81; --brand-2:#3f8fc5; --brand-3:#ffb84d;
+  --radius-xl:24px; --radius-lg:18px; --radius-md:12px; --radius-sm:8px;
+  --transition:all .25s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="light"]{
+  --bg:linear-gradient(135deg,#eef0f2 0%,#f4f0e6 45%,#fbecc3 100%);
+  --surface:#ffffff; --surface2:#fdfaf2; --surface3:#f8eed6;
+  --border:rgba(211,164,55,.2); --border-strong:rgba(211,164,55,.45);
+  --text:#0c1e33; --text2:#5a5342; --text3:#a89b7a;
+  --topbar:rgba(250,244,225,.86); --card-shadow:0 4px 20px rgba(211,164,55,.14);
+}
+[data-theme="dark"]{
+  --bg:#090f1a; --surface:#111d2e; --surface2:#162438; --surface3:#1c2e44;
+  --border:rgba(41,128,185,.18); --border-strong:rgba(41,128,185,.4);
+  --text:#ddeeff; --text2:#7aaec9; --text3:#4a7a9b;
+  --topbar:rgba(9,15,26,.88); --card-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--bg); color:var(--text);
+  min-height:100vh; overflow-x:hidden;
+  transition:background .3s,color .3s;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 10% 10%, rgba(41,128,185,.20), transparent 26%),
+    radial-gradient(circle at 88% 92%, rgba(230,126,34,.20), transparent 24%),
+    linear-gradient(120deg, rgba(255,255,255,.08), transparent 60%);
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(41,128,185,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(41,128,185,.045) 1px, transparent 1px);
+  background-size:26px 26px;
+  mask-image:radial-gradient(circle at center, black 50%, transparent 92%);
+}
+a{color:inherit;text-decoration:none;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:8px;}
+.mono{font-family:'JetBrains Mono',monospace;}
+.wrap{max-width:1220px;margin:0 auto;padding:0 clamp(20px,4vw,56px);position:relative;z-index:1;}
+a:focus-visible, button:focus-visible{outline:3px solid var(--blue-lt);outline-offset:3px;border-radius:4px;}
+
+/* ---------- TOPBAR ---------- */
+.topbar{
+  position:sticky;top:0;z-index:600;
+  background:var(--topbar); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 10px 24px rgba(0,0,0,.06);
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;padding:12px clamp(20px,4vw,56px);max-width:1220px;margin:0 auto;position:relative;z-index:1;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-icon{width:42px;height:42px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,var(--brand-1),var(--brand-2),var(--brand-3));display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(20,63,110,.35);}
+.brand-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;}
+.brand-text .b-name{font-size:14px;font-weight:900;letter-spacing:-.01em;color:var(--text);}
+.brand-text .b-role{font-size:10px;color:var(--blue-lt);font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.nav-links{display:flex;align-items:center;gap:22px;margin-right:8px;}
+.nav-links a{font-size:13px;font-weight:700;color:var(--text2);transition:var(--transition);}
+.nav-links a:hover{color:var(--text);}
+.theme-toggle{width:52px;height:28px;border-radius:14px;background:var(--surface2);border:1.5px solid var(--border);cursor:pointer;position:relative;display:flex;align-items:center;padding:3px;flex-shrink:0;}
+.theme-toggle::after{content:'';width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-dk));transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
+[data-theme="dark"] .theme-toggle::after{transform:translateX(24px);}
+.theme-icon{position:absolute;font-size:11px;pointer-events:none;}
+.theme-icon.moon{left:6px;opacity:.4;}
+.theme-icon.sun{right:5px;}
+[data-theme="dark"] .theme-icon.moon{opacity:1;}
+[data-theme="dark"] .theme-icon.sun{opacity:.4;}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);font-size:13px;gap:2px;}
+.icon-btn:hover{color:var(--text);border-color:var(--border-strong);}
+.cmdk-btn{display:flex;align-items:center;gap:8px;padding:0 12px;width:auto;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--text3);}
+.cmdk-btn kbd{font-size:10px;border:1px solid var(--border);padding:1px 5px;border-radius:5px;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:12px;font-weight:800;font-size:13px;border:none;cursor:pointer;transition:var(--transition);}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-dk));color:#fff;box-shadow:0 12px 28px var(--blue-glow);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 34px var(--blue-glow);}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--border-strong);}
+.btn.large{padding:14px 26px;font-size:14px;}
+
+/* ---------- HERO ---------- */
+.hero{padding:clamp(56px,8vw,96px) 0 clamp(50px,7vw,80px);position:relative;z-index:1;}
+.hero-inner{display:grid;grid-template-columns:1.05fr 0.95fr;gap:clamp(30px,5vw,60px);align-items:center;}
+.eyebrow-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);font-size:11px;font-weight:800;color:var(--text2);letter-spacing:.04em;text-transform:uppercase;margin-bottom:22px;}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+.hero h1{font-size:clamp(2.3rem,4.6vw,3.4rem);font-weight:900;letter-spacing:-.03em;line-height:1.08;color:var(--text);}
+.hero h1 span{background:linear-gradient(135deg,var(--blue),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p.lede{margin-top:20px;max-width:48ch;font-size:1.05rem;line-height:1.65;color:var(--text2);}
+.hero-ctas{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap;}
+
+.chip-row{display:flex;gap:12px;margin-top:38px;flex-wrap:wrap;}
+.chip{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--card-shadow);}
+.chip .chip-num{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:1.05rem;color:var(--blue);}
+.chip .chip-label{font-size:10.5px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+
+/* ---------- WAVE PANEL (hero right) ---------- */
+.wave-panel{position:relative;border-radius:var(--radius-xl);overflow:hidden;min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2.2rem;color:#fff;text-align:center;box-shadow:0 30px 90px rgba(10,30,60,.28);}
+.wave-panel::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(160deg,var(--blue-dk) 0%,#132a45 55%,#0a1c30 100%);}
+.wp-blob{position:absolute;border-radius:50%;pointer-events:none;z-index:0;}
+.wp-blob-1{width:260px;height:260px;top:-90px;right:-90px;background:rgba(255,255,255,.055);}
+.wp-blob-2{width:220px;height:220px;bottom:-80px;left:-70px;background:rgba(93,173,226,.18);}
+.wp-dot{position:absolute;border-radius:50%;background:rgba(255,255,255,.22);z-index:0;}
+.wp-dot-1{width:12px;height:12px;top:16%;right:20%;}
+.wp-dot-2{width:9px;height:9px;bottom:24%;left:14%;background:var(--blue-lt);opacity:.9;}
+.wp-illustration{position:relative;z-index:1;width:100%;max-width:220px;margin:0 auto 2rem;}
+.wp-illustration svg{width:100%;height:auto;display:block;}
+.wp-brand{position:relative;z-index:1;}
+.wp-brand-name{font-size:1.35rem;font-weight:900;margin-bottom:.6rem;letter-spacing:-.01em;}
+.wp-brand-tag{font-size:.9rem;color:rgba(255,255,255,.75);font-weight:500;line-height:1.55;max-width:300px;margin:0 auto;min-height:2.7em;transition:opacity .35s ease;}
+.wp-brand-tag.fading{opacity:0;}
+.wp-tip-dots{display:flex;justify-content:center;gap:.4rem;margin-top:1.1rem;position:relative;z-index:1;}
+.wp-tip-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:background .25s,width .25s;}
+.wp-tip-dot.active{background:var(--blue-lt);width:18px;border-radius:3px;}
+
+/* ---------- LIVE STATUS STRIP ---------- */
+.status-strip{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface2);}
+.status-strip-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:14px clamp(20px,4vw,56px);max-width:1220px;margin:0 auto;position:relative;z-index:1;}
+.status-left{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;color:var(--text2);}
+.status-right{display:flex;align-items:center;gap:20px;font-size:11.5px;color:var(--text3);}
+.status-right .mono{color:var(--text2);}
+
+/* ---------- SECTIONS ---------- */
+section{padding:clamp(64px,9vw,96px) 0;position:relative;z-index:1;}
+.section-head{max-width:640px;margin-bottom:clamp(36px,5vw,52px);}
+.eyebrow-label{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:12px;}
+.section-head h2{font-size:clamp(1.7rem,3.2vw,2.3rem);font-weight:900;letter-spacing:-.02em;color:var(--text);}
+.section-head p{margin-top:12px;color:var(--text2);font-size:1rem;line-height:1.6;}
+
+/* ---------- FEATURES ---------- */
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;transition:var(--transition);position:relative;box-shadow:var(--card-shadow);}
+.feature-card:hover{transform:translateY(-4px);border-color:var(--border-strong);}
+.f-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.f-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.f-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;}
+.f-icon.blue{background:linear-gradient(135deg,var(--blue),var(--blue-dk));box-shadow:0 8px 20px var(--blue-glow);}
+.f-icon.orange{background:linear-gradient(135deg,var(--orange),var(--orange-dk));box-shadow:0 8px 20px rgba(230,126,34,.35);}
+.f-icon.purple{background:linear-gradient(135deg,var(--purple),#6c3483);box-shadow:0 8px 20px rgba(142,68,173,.32);}
+.f-icon.teal{background:linear-gradient(135deg,var(--teal),#0e6b56);box-shadow:0 8px 20px rgba(22,160,133,.32);}
+.f-icon.gold{background:linear-gradient(135deg,var(--gold),var(--orange-dk));box-shadow:0 8px 20px rgba(243,156,18,.32);}
+.f-icon.red{background:linear-gradient(135deg,var(--red),#a5281b);box-shadow:0 8px 20px rgba(231,76,60,.32);}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;}
+.pill.blue{background:rgba(41,128,185,.12);color:var(--blue);}
+.pill.orange{background:rgba(230,126,34,.12);color:var(--orange-dk);}
+.pill.purple{background:rgba(142,68,173,.12);color:var(--purple);}
+.pill.teal{background:rgba(22,160,133,.12);color:var(--teal);}
+.pill.gold{background:rgba(243,156,18,.14);color:var(--orange-dk);}
+.pill.red{background:rgba(231,76,60,.12);color:var(--red);}
+.feature-card h3{font-size:1.05rem;font-weight:800;color:var(--text);margin-bottom:8px;letter-spacing:-.01em;}
+.feature-card p{font-size:.92rem;color:var(--text2);line-height:1.6;}
+
+/* ---------- STATS ---------- */
+.stats-band{background:var(--surface2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.stats-grid.cols-3{grid-template-columns:repeat(3,1fr);}
+.ap{padding:20px;display:grid;gap:18px}
+.ap-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.ap-tabs button{border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:999px;padding:7px 16px;font:800 12px inherit;font-family:inherit;cursor:pointer}
+.ap-tabs button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.ap-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ap-box{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0}
+.ap-box h4{margin:0 0 12px;font-size:13px;color:var(--text)}
+.ap-num{font-size:26px;font-weight:900;color:var(--text)}
+.ap-sub{font-size:11.5px;color:var(--text3)}
+.ap-up{color:#16a34a;font-weight:800}.ap-down{color:#dc2626;font-weight:800}
+.ap-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ap-cols{display:flex;align-items:flex-end;gap:14px;height:150px}
+.ap-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:11px;color:var(--text2)}
+.ap-col i{width:100%;max-width:48px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--blue),var(--blue-dk))}
+.ap-stack{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--border)}
+.ap-key{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11.5px;color:var(--text2)}
+.ap-key b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.ap-row{display:grid;grid-template-columns:minmax(90px,1.3fr) 2fr 42px 48px;gap:10px;align-items:center;font-size:12px;color:var(--text);padding:6px 0}
+.ap-track{height:9px;border-radius:5px;background:var(--border);overflow:hidden}
+.ap-track i{display:block;height:100%;background:var(--blue)}
+.ap-hero{background:linear-gradient(135deg,var(--brand-1),var(--brand-2),var(--brand-3));color:#fff;border-radius:18px;padding:22px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ap-ring{width:112px;height:112px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:conic-gradient(#ffd66b calc(var(--p)*1%),rgba(255,255,255,.2) 0)}
+.ap-ring span{width:88px;height:88px;border-radius:50%;background:var(--brand-1);display:grid;place-items:center;font-size:24px;font-weight:900}
+.ap-hero h3{margin:0 0 6px;font-size:clamp(18px,3vw,24px);color:#fff}
+.ap-hero p{margin:0;font-size:13px;line-height:1.6;opacity:.92}
+.ap-hero>div:last-child{flex:1;min-width:200px}
+.ap-box,.ap-peek div{transition:transform .25s,box-shadow .25s}
+.ap-box:hover{transform:translateY(-3px);box-shadow:var(--card-shadow)}
+@keyframes apUp{from{transform:scaleY(0)}}@keyframes apOut{from{transform:scaleX(0)}}@keyframes apIn{from{opacity:0;transform:translateY(10px)}}
+.ap>*{animation:apIn .5s both}.ap>:nth-child(3){animation-delay:.08s}.ap>:nth-child(4){animation-delay:.16s}.ap>:nth-child(5){animation-delay:.24s}
+.ap-col i{transform-origin:bottom;animation:apUp .8s both}
+.ap-track i,.ap-stack{transform-origin:left;animation:apOut .8s both}
+.ap-help summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--text)}
+.ap-help p{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--text2)}
+.ap-peek{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 22px;text-align:left}
+.ap-peek div{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;font-size:12px;color:var(--text2);line-height:1.5}
+.ap-peek strong{display:block;color:var(--text);font-size:13px;margin:8px 0 2px}
+.ap-peek em{display:flex;align-items:flex-end;gap:5px;height:44px}
+.ap-peek i{flex:1;border-radius:4px 4px 0 0;background:var(--blue);animation:apUp 1s both;transform-origin:bottom}
+html[data-motion="reduced"] :is(.ap *,.ap-peek *){animation:none;transition:none}
+@media (prefers-reduced-motion:reduce){.ap *,.ap-peek *{animation:none!important;transition:none!important}}
+.kcd{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(20px,4vw,34px);border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--brand-1),var(--brand-2),var(--brand-3))}
+.kcd h2{margin:6px 0 2px;color:#fff;font-size:clamp(22px,3.5vw,30px)}
+.kcd p{margin:0;font-size:13px;opacity:.9}
+.kcd-tag{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.kcd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,86px));gap:10px;flex:1;justify-content:end;min-width:260px}
+.kcd-grid[hidden]{display:none}
+.kcd-grid div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:12px 4px;text-align:center}
+.kcd-grid b{display:block;font-size:clamp(22px,5vw,32px);font-variant-numeric:tabular-nums}
+.kcd-grid span{font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.sx{padding:36px 0}.sx h2{margin:0 0 14px}
+.sx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.sx-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--card-shadow);color:var(--text2);line-height:1.6;min-width:0}
+.sx-card h3{margin:0 0 8px;color:var(--text)}
+.sx-card a.row{display:block;padding:10px 0;border-bottom:1px solid var(--border);font-weight:700;color:var(--text)}
+.sx-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.sx-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+.sx-map{width:100%;height:280px;border:0;border-radius:14px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:grid;gap:10px;justify-items:end}
+.fab a,.fab button{border:0;border-radius:999px;padding:12px 18px;font:800 13px sans-serif;color:#fff;background:var(--blue-dk);box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.fab .wa{background:#128c4a}.fab [hidden],.sx [hidden]{display:none}
+.staff-directory{margin-top:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--card-shadow);overflow:hidden;}
+.staff-directory-hdr{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.staff-directory-hdr .title{font-weight:800;font-size:.95rem;color:var(--text);}
+.staff-search{border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:8px 12px;font-family:inherit;font-size:12.5px;color:var(--text);min-width:200px;outline:none;}
+.staff-search:focus{border-color:var(--border-strong);}
+.staff-list{overflow-x:auto;}
+.staff-row{display:flex;align-items:center;gap:12px;padding:11px 20px;border-bottom:1px solid var(--border);}
+.staff-row:last-child{border-bottom:none;}
+.staff-avatar{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--blue-dk));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;flex-shrink:0;}
+.staff-name{font-weight:700;font-size:.88rem;color:var(--text);}
+.staff-subject{font-size:.78rem;color:var(--text3);margin-top:1px;}
+.staff-empty{padding:24px 20px;text-align:center;font-size:.85rem;color:var(--text3);}
+.staff-locked{padding:34px 24px;text-align:center;}
+.staff-locked-icon{font-size:26px;margin-bottom:10px;}
+.staff-locked-title{font-weight:800;font-size:.95rem;color:var(--text);margin-bottom:6px;}
+.staff-locked-sub{font-size:.84rem;color:var(--text2);line-height:1.6;max-width:38ch;margin:0 auto 18px;}
+.staff-locked-err{font-size:.78rem;color:var(--red);margin-top:10px;min-height:1em;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:22px 20px;box-shadow:var(--card-shadow);}
+.stat-card .stat-num{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
+.stat-card .stat-num sup{font-size:1rem;color:var(--blue);}
+.stat-card .stat-label{margin-top:6px;font-size:.82rem;color:var(--text3);font-weight:600;}
+
+/* ---------- HOW IT WORKS ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;position:relative;}
+.steps::before{content:'';position:absolute;top:26px;left:8%;right:8%;height:1px;background:repeating-linear-gradient(90deg, var(--border-strong) 0 8px, transparent 8px 16px);z-index:0;}
+.step{position:relative;z-index:1;}
+.step-num{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-dk));display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:1.05rem;color:#fff;margin-bottom:18px;box-shadow:0 10px 24px var(--blue-glow);}
+.step h3{font-size:1.02rem;font-weight:800;color:var(--text);margin-bottom:8px;}
+.step p{color:var(--text2);font-size:.92rem;line-height:1.6;}
+
+/* ---------- QUOTE ---------- */
+.quote-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:clamp(32px,5vw,48px);box-shadow:var(--card-shadow);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:flex-start;}
+.quote-mark{font-family:'Plus Jakarta Sans',sans-serif;font-size:3rem;font-weight:900;color:var(--blue-lt);line-height:1;}
+.quote-card p{font-size:1.1rem;line-height:1.6;color:var(--text);font-weight:500;}
+.quote-attr{margin-top:16px;font-size:.85rem;color:var(--text3);font-weight:700;}
+.quote-attr span{color:var(--blue);}
+
+/* ---------- CTA ---------- */
+.cta-banner{position:relative;border-radius:var(--radius-xl);overflow:hidden;padding:clamp(40px,6vw,64px);display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;color:#fff;}
+.cta-banner::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(150deg,var(--blue-dk) 0%,#132a45 60%,#0a1c30 100%);}
+.cta-banner::after{content:'';position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle, rgba(243,156,18,.28), transparent 70%);z-index:0;}
+.cta-banner > *{position:relative;z-index:1;}
+.cta-banner h2{font-size:clamp(1.6rem,3vw,2.1rem);font-weight:900;max-width:16ch;letter-spacing:-.02em;}
+.cta-banner p{color:rgba(255,255,255,.72);margin-top:10px;max-width:40ch;}
+
+/* ---------- FOOTER ---------- */
+footer{border-top:1px solid var(--border);padding:36px 0 60px;position:relative;z-index:1;}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.footer-links{display:flex;gap:20px;font-size:12.5px;font-weight:700;color:var(--text2);}
+.fine{margin-top:22px;text-align:center;font-size:11px;color:var(--text3);}
+
+/* ---------- COMMAND PALETTE ---------- */
+.cmdk-backdrop{position:fixed;inset:0;z-index:3000;background:rgba(5,12,22,.55);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;backdrop-filter:blur(2px);}
+.cmdk-backdrop.open{display:flex;}
+.cmdk-box{width:100%;max-width:540px;max-height:64vh;background:var(--surface);border-radius:var(--radius-lg);box-shadow:0 30px 90px rgba(0,0,0,.4);border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;margin:0 12px;}
+.cmdk-input-wrap{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);}
+.cmdk-input-wrap span{font-size:16px;opacity:.6;}
+.cmdk-input{flex:1;border:none;outline:none;background:transparent;font-family:inherit;font-size:15px;color:var(--text);}
+.cmdk-results{overflow-y:auto;flex:1;padding:6px;}
+.cmdk-group-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);padding:8px 10px 4px;}
+.cmdk-item{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:10px;cursor:pointer;}
+.cmdk-item.active,.cmdk-item:hover{background:var(--surface2);}
+.cmdk-item-ico{width:30px;height:30px;border-radius:9px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.cmdk-item-title{font-size:13px;font-weight:700;color:var(--text);}
+.cmdk-item-sub{font-size:10.5px;color:var(--text3);}
+
+/* ---------- BACK TO TOP ---------- */
+.back-to-top-wrap{position:fixed;right:18px;bottom:18px;z-index:1200;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.16);border:1px solid var(--border-strong);transition:opacity .25s,transform .25s;}
+.back-to-top-wrap.hidden{opacity:0;pointer-events:none;transform:translateY(8px);}
+.back-to-top-ring{position:absolute;inset:0;border-radius:50%;transform:rotate(-90deg);}
+.back-to-top-ring circle{fill:none;stroke:var(--border);stroke-width:5;}
+.back-to-top-ring .progress{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:157.08;stroke-dashoffset:157.08;transition:stroke-dashoffset .16s ease;}
+.back-to-top-btn{position:relative;z-index:1;background:none;border:none;cursor:pointer;color:var(--text2);font-size:16px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+.back-to-top-btn:hover{color:var(--blue);}
+
+/* ---------- SCROLL PROGRESS ---------- */
+.scroll-progress{position:absolute;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--teal),var(--gold));width:0%;z-index:2;}
+
+/* ---------- NOTIFICATIONS ---------- */
+.icon-btn{position:relative;}
+.icon-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid var(--surface);display:none;}
+.icon-dot.show{display:block;}
+.notif-pop{position:absolute;top:46px;right:0;width:310px;max-width:calc(100vw - 24px);max-height:380px;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 20px 50px rgba(10,30,60,.25);z-index:1500;display:none;flex-direction:column;}
+.notif-pop.open{display:flex;}
+.notif-pop-hdr{padding:12px 16px;border-bottom:1px solid var(--border);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:space-between;color:var(--text);}
+.notif-pop-hdr button{background:none;border:none;color:var(--blue-lt);font-size:11px;font-weight:700;cursor:pointer;}
+.notif-item{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start;}
+.notif-item:last-child{border-bottom:none;}
+.notif-ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:var(--surface3);}
+.notif-body{flex:1;min-width:0;}
+.notif-title{font-size:12.5px;font-weight:700;line-height:1.4;color:var(--text);}
+.notif-meta{font-size:10.5px;color:var(--text3);margin-top:2px;}
+
+/* ---------- TRY-IT DEMOS ---------- */
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.demo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--card-shadow);}
+.demo-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);gap:10px;}
+.demo-card-hdr .title{font-weight:800;font-size:.92rem;color:var(--text);}
+.demo-card-hdr .count{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:800;color:var(--teal);white-space:nowrap;}
+.reg-row{display:flex;align-items:center;justify-content:space-between;padding:9px 2px;border-bottom:1px dashed var(--border);font-size:.88rem;}
+.reg-row:last-child{border-bottom:none;}
+.reg-row .name{font-weight:600;color:var(--text);}
+.att-actions{display:flex;gap:5px;}
+.att-btn{width:27px;height:27px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface2);cursor:pointer;font-size:10.5px;font-weight:800;transition:var(--transition);color:var(--text2);}
+.att-btn.P.on{background:rgba(39,174,96,.16);border-color:var(--green);color:var(--green);}
+.att-btn.A.on{background:rgba(231,76,60,.16);border-color:var(--red);color:var(--red);}
+.att-btn.L.on{background:rgba(230,126,34,.16);border-color:var(--orange);color:var(--orange-dk);}
+.demo-reset{margin-top:14px;font-size:.78rem;font-weight:700;color:var(--blue);background:none;border:none;cursor:pointer;padding:0;}
+.tt-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.tt-tab{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);font-size:11.5px;font-weight:700;color:var(--text2);cursor:pointer;transition:var(--transition);}
+.tt-tab.active{background:linear-gradient(135deg,var(--blue),var(--blue-dk));color:#fff;border-color:transparent;}
+.tt-period{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.tt-period:last-child{border-bottom:none;}
+.tt-time{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--text3);width:52px;flex-shrink:0;}
+.tt-subject{font-weight:700;font-size:.88rem;color:var(--text);}
+.tt-room{font-size:.76rem;color:var(--text3);}
+
+/* ---------- FAQ ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;}
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--card-shadow);}
+.faq-q{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;cursor:pointer;font-weight:700;font-size:.93rem;color:var(--text);}
+.faq-q .chev{transition:transform .3s var(--transition);color:var(--text3);font-size:12px;flex-shrink:0;}
+.faq-item.open .faq-q .chev{transform:rotate(180deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.faq-item.open .faq-a{max-height:220px;}
+.faq-a p{padding:0 20px 18px;font-size:.87rem;color:var(--text2);line-height:1.6;}
+
+/* ---------- SHORTCUTS MODAL ---------- */
+.shortcuts-modal{position:fixed;inset:0;z-index:3000;background:rgba(5,12,22,.55);display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.shortcuts-modal.open{display:flex;}
+.shortcuts-box{width:100%;max-width:360px;background:var(--surface);border-radius:var(--radius-lg);box-shadow:0 30px 90px rgba(0,0,0,.4);border:1px solid var(--border);padding:22px;margin:0 12px;}
+.shortcuts-box h3{font-size:1rem;font-weight:800;margin-bottom:14px;color:var(--text);}
+.shortcut-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:.85rem;color:var(--text2);}
+.shortcut-row:last-child{border-bottom:none;}
+.shortcut-row .keys{display:flex;gap:4px;align-items:center;}
+.shortcut-row kbd{font-family:'JetBrains Mono',monospace;font-size:11px;border:1px solid var(--border);padding:3px 7px;border-radius:6px;color:var(--text);background:var(--surface2);}
+
+/* ---------- ACCESSIBILITY PANEL ---------- */
+.a11y-pop{position:absolute;top:46px;right:0;width:250px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 20px 50px rgba(10,30,60,.25);z-index:1500;display:none;flex-direction:column;padding:16px;gap:13px;}
+.a11y-pop.open{display:flex;}
+.a11y-pop .a11y-title{font-size:12.5px;font-weight:800;color:var(--text);}
+.a11y-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.a11y-row .label{font-size:12px;color:var(--text2);font-weight:600;}
+.a11y-stepper{display:flex;align-items:center;gap:7px;}
+.a11y-stepper button{width:25px;height:25px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:800;cursor:pointer;font-size:12px;}
+.a11y-stepper span{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--text3);min-width:30px;text-align:center;}
+.a11y-switch{width:36px;height:21px;border-radius:11px;background:var(--surface3);border:1px solid var(--border);position:relative;cursor:pointer;flex-shrink:0;}
+.a11y-switch::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--blue);transition:transform .25s;}
+.a11y-switch.on::after{transform:translateX(15px);background:var(--green);}
+.a11y-reset{font-size:11px;font-weight:700;color:var(--blue);background:none;border:none;cursor:pointer;text-align:left;padding:0;margin-top:2px;}
+[data-contrast="high"]{--border:var(--border-strong);}
+[data-theme="light"][data-contrast="high"]{--text2:#2c3646;--text3:#5a5342;}
+[data-theme="dark"][data-contrast="high"]{--text2:#bcdcf0;--text3:#8fc2de;}
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+
+/* ---------- COUNTDOWN + TERM CALENDAR ---------- */
+.countdown-chip{display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(135deg,var(--blue-dk),#132a45);color:#fff;border-radius:var(--radius-lg);padding:18px 24px;box-shadow:0 16px 34px var(--blue-glow);margin-bottom:28px;flex-wrap:wrap;}
+.countdown-label{font-size:.76rem;color:rgba(255,255,255,.68);text-transform:uppercase;letter-spacing:.06em;font-weight:700;}
+.countdown-event{font-size:1rem;font-weight:800;margin-top:3px;}
+.countdown-num{font-family:'JetBrains Mono',monospace;font-size:2.1rem;font-weight:800;line-height:1;}
+.countdown-num sup{font-size:.85rem;font-weight:700;margin-left:3px;color:rgba(255,255,255,.7);}
+.term-timeline{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--card-shadow);padding:6px 22px;}
+.term-item{display:flex;gap:16px;padding:15px 0;border-bottom:1px solid var(--border);align-items:baseline;}
+.term-item:last-child{border-bottom:none;}
+.term-date{width:92px;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--blue);font-weight:700;}
+.term-body .t-title{font-weight:800;font-size:.92rem;color:var(--text);}
+.term-body .t-sub{font-size:.8rem;color:var(--text3);margin-top:2px;}
+.cal-source{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-size:11.5px;font-weight:700;color:var(--text3);}
+.cal-source-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0;}
+.cal-source.live{color:var(--green);}
+.cal-source.live .cal-source-dot{background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;}
+
+/* ---------- TESTIMONIAL CAROUSEL ---------- */
+.quote-dots{display:flex;gap:6px;margin-top:18px;}
+.quote-dot{width:7px;height:7px;border-radius:50%;background:var(--border-strong);cursor:pointer;transition:var(--transition);border:none;padding:0;}
+.quote-dot.active{background:var(--blue);width:20px;border-radius:4px;}
+
+/* ---------- PRINT / PDF QUICK REFERENCE ---------- */
+.print-sheet{display:none;}
+@media print{
+  body *{visibility:hidden;}
+  .print-sheet, .print-sheet *{visibility:visible;}
+  .print-sheet{display:block !important;position:absolute;top:0;left:0;width:100%;padding:28px;color:#111;background:#fff;}
+  .print-sheet h1{font-size:19px;margin-bottom:14px;font-family:'Plus Jakarta Sans',sans-serif;}
+  .print-sheet h2{font-size:13px;margin:16px 0 6px;border-bottom:1px solid #ccc;padding-bottom:4px;font-family:'Plus Jakarta Sans',sans-serif;}
+  .print-sheet ul{margin:0;padding-left:18px;}
+  .print-sheet li{font-size:11.5px;margin-bottom:5px;line-height:1.6;font-family:'Plus Jakarta Sans',sans-serif;}
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:960px){
+  .hero-inner{grid-template-columns:1fr;}
+  .wave-panel{min-height:320px;}
+  .feature-grid{grid-template-columns:repeat(2,1fr);}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .stats-grid.cols-3{grid-template-columns:1fr;}
+  .steps{grid-template-columns:1fr;gap:30px;}
+  .steps::before{display:none;}
+  .quote-card{grid-template-columns:1fr;}
+  .demo-grid{grid-template-columns:1fr;}
+}
+@media (max-width:640px){
+  .nav-links{display:none;}
+  .feature-grid{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .cta-banner{flex-direction:column;align-items:flex-start;}
+  .notif-pop{right:-60px;}
+  .a11y-pop{right:-60px;}
+  .term-item{flex-direction:column;gap:3px;}
+  .term-date{width:auto;}
+  .countdown-chip{flex-direction:column;align-items:flex-start;}
+}
+</style>
+<script>window.esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));</script>
+<style>button.faq-q{width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}</style>
+<style>
+.burger{display:none;width:44px;height:44px;flex-shrink:0;border-radius:12px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;position:relative}
+.burger span{position:absolute;left:12px;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .3s,opacity .2s,top .3s}
+.burger span:nth-child(1){top:14px}.burger span:nth-child(2){top:20px}.burger span:nth-child(3){top:26px}
+.burger[aria-expanded="true"] span:nth-child(1){top:20px;transform:rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:nth-child(3){top:20px;transform:rotate(-45deg)}
+.mmenu{position:absolute;top:100%;left:0;right:0;max-height:calc(100dvh - 72px);overflow-y:auto;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:0 24px 40px rgba(0,0,0,.18);padding:12px 20px 20px;display:flex;flex-direction:column;gap:4px;visibility:hidden;opacity:0;transform:translateY(-12px);transition:opacity .25s,transform .25s,visibility .25s}
+.mmenu.open{visibility:visible;opacity:1;transform:none}
+.mmenu a:not(.btn){padding:13px 12px;border-radius:12px;font-weight:700;color:var(--text)}
+.mmenu a:not(.btn):hover,.mmenu a:not(.btn):focus-visible{background:var(--surface2)}
+.mmenu hr{border:0;border-top:1px solid var(--border);margin:8px 0;width:100%}
+.mmenu .btn{justify-content:center;margin-top:8px}
+.mm-backdrop{position:fixed;inset:0;background:rgba(5,10,25,.5);z-index:40;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.mm-backdrop.open{opacity:1;visibility:visible}
+@media (max-width:1199px){.burger{display:block}.topbar .nav-links,.topbar-right>.btn{display:none}.topbar{z-index:50}}
+@media (min-width:1200px){.mmenu,.mm-backdrop{display:none}}
+@media (max-width:480px){.topbar-inner{padding:10px 12px;gap:8px}.topbar-right{gap:6px}.brand{gap:8px;min-width:0}.brand-icon{display:none}.brand-text .b-name{font-size:12px}}
+html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:none}
+@media (prefers-reduced-motion:reduce){.mmenu,.mm-backdrop,.burger span{transition:none}}
+</style>
+<meta name="google-site-verification" content="SCQsD_6XaiMfET6jXvdsAicaJyGk-Gu3oyxO2Ty-Sfs">
+<meta name="description" content="Kanyadet Primary & Junior School, Gem, Siaya County: portals, term dates, admissions and downloads.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kanyadet Primary & Junior School">
+<meta property="og:description" content="Portals, term dates, admissions and downloads.">
+<meta property="og:image" content="https://YOUR-DOMAIN/images/logo.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#143f6e">
+ <script src="https://www.gstatic.com/firebasejs/4.8.2/firebase.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/4.8.2/firebase-auth.js"></script>
+    <script src="js/GoogleAuthfireBase.js"></script>
+ <script type="module">
+        import { initAuth } from './js/authChecker.js';
+        document.addEventListener('DOMContentLoaded', () => {
+            const mainContent = document.getElementById('main-content');
+            initAuth().then(() => {
+                mainContent.style.visibility = 'visible';
+            }, () => {
+                // window.location.href = 'https://kanyadet-school-portal.web.app/login.html';
+                window.location.href = 'login.html';
+            });
+        });
+    </script>
+
+    <script  type="module" src="./js/authService.js"></script>
+    <script type="module"  src="./js/GoogleAuthlogin.js"></script>
+</head>
+<body id="main-content" style="visibility: hidden;">
+  
+            <div class="container">
+              <div id="main_container" style="display:none;"></div> 
+
+<header class="topbar">
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="topbar-inner">
+    <a href="#top" class="brand">
+      <span class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M6 11v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5"/></svg>
+      </span>
+      <span class="brand-text">
+        <div class="b-name">Kanyadet Primary &amp; Junior School</div>
+        <div class="b-role">Teacher Portal</div>
+      </span>
+    </a>
+    <div class="topbar-right">
+      <nav class="nav-links">
+        <a href="https://kanyadet-school-parents.web.app/index.html" target="_blank" rel="noopener">Parents</a>
+        <a href="https://kanyadet-school-admin.web.app/teachers.html" target="_blank" rel="noopener">Teachers</a>
+        <a href="./Profesional Documents/Sign In/Sign in.html" target="_blank" rel="noopener">Rectitude</a>
+        <a href="https://kanyadet-school-admin.web.app/Results-portal.html" target="_blank" rel="noopener">Results</a>
+        <a href="../Designs/Digital Contents.html" target="_blank" rel="noopener">Resources</a>
+        <a href="https://kec.ac.ke/" target="_blank" rel="noopener">E-learn</a>
+        <a href="https://kanyadet-school-admin.web.app/" target="_blank" rel="noopener">Admins</a>
+      </nav>
+      <button class="icon-btn" id="notifBtn" type="button" aria-label="Announcements">
+        🔔<span class="icon-dot show" id="notifDot"></span>
+      </button>
+      <div class="notif-pop" id="notifPop">
+        <div class="notif-pop-hdr">Announcements <button id="notifClear" type="button">Mark all read</button></div>
+        <div id="notifList">
+          <div class="notif-item"><div class="notif-body"><div class="notif-title">No announcements loaded</div></div></div>
+        </div>
+      </div>
+      <button class="icon-btn" id="a11yBtn" type="button" aria-label="Accessibility settings">♿</button>
+      <div class="a11y-pop" id="a11yPop">
+        <div class="a11y-title">Accessibility</div>
+        <div class="a11y-row">
+          <span class="label">Text size</span>
+          <span class="a11y-stepper">
+            <button id="fontDown" type="button" aria-label="Decrease text size">A−</button>
+            <span id="fontLevel">100%</span>
+            <button id="fontUp" type="button" aria-label="Increase text size">A+</button>
+          </span>
+        </div>
+        <div class="a11y-row">
+          <span class="label">High contrast</span>
+          <span class="a11y-switch" id="contrastSwitch" role="switch" aria-checked="false"></span>
+        </div>
+        <div class="a11y-row">
+          <span class="label">Reduce motion</span>
+          <span class="a11y-switch" id="motionSwitch" role="switch" aria-checked="false"></span>
+        </div>
+        <button class="a11y-reset" id="a11yReset" type="button">Reset to default</button>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+        <span class="theme-icon moon">🌙</span><span class="theme-icon sun">☀️</span>
+      </button>
+      <a href="https://kanyadet-school-admin.web.app/teachers.html" class="btn btn-primary">Sign in</a>
+      <button class="burger" id="burgerBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <nav class="mmenu" id="mobileMenu" aria-label="Menu">
+    <a href="https://kanyadet-school-parents.web.app/index.html" target="_blank" rel="noopener">Parents</a>
+    <a href="https://kanyadet-school-admin.web.app/teachers.html" target="_blank" rel="noopener">Teachers</a>
+    <a href="./Profesional Documents/Sign In/Sign in.html" target="_blank" rel="noopener">Rectitude</a>
+    <a href="https://kanyadet-school-admin.web.app/Results-portal.html" target="_blank" rel="noopener">Results</a>
+    <a href="../Designs/Digital Contents.html" target="_blank" rel="noopener">Resources</a>
+    <a href="https://kec.ac.ke/" target="_blank" rel="noopener">E-learn</a>
+    <a href="https://kanyadet-school-admin.web.app/" target="_blank" rel="noopener">Admins</a>
+    <hr>
+    <a href="parents-portal.html">Parent portal</a>
+    <a href="https://kanyadet-school-admin.web.app/Report-Cards/Individual-student-portal.html" target="_blank" rel="noopener">Learner portal</a>
+    <a href="https://kanyadet-school-admin.web.app/teachers.html" class="btn btn-primary">Sign in</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <h1>Every classroom, run from <span>one dashboard.</span></h1>
+        <p class="lede">Gradebook, register, timetable and staffroom notices — one sign-in, synced in real time with the same records the school office uses.</p>
+        <div class="hero-ctas">
+          <a href="https://kanyadet-school-admin.web.app/teachers.html" class="btn btn-primary large">Sign in to your portal</a>
+          <a href="parents-portal.html" class="btn btn-ghost large">Parent portal</a>
+          <a href="https://kanyadet-school-admin.web.app/Report-Cards/Individual-student-portal.html" target="_blank" rel="noopener" class="btn btn-ghost large">Learner portal</a>
+          <a href="#features" class="btn btn-ghost large">See what's inside</a>
+          <a href="#progress" class="btn btn-ghost large">📈 Academic progress</a>
+        </div>
+        <div class="chip-row">
+          <div class="chip"><span class="chip-num">6</span><span class="chip-label">tools · one login</span></div>
+          <div class="chip"><span class="chip-num">CBC</span><span class="chip-label">auto-banded results</span></div>
+          <div class="chip"><span class="chip-num">↻</span><span class="chip-label">synced with the office</span></div>
+        </div>
+      </div>
+
+      <div class="wave-panel" aria-hidden="true">
+        <div class="wp-blob wp-blob-1"></div>
+        <div class="wp-blob wp-blob-2"></div>
+        <div class="wp-dot wp-dot-1"></div>
+        <div class="wp-dot wp-dot-2"></div>
+        <div class="wp-illustration">
+          <svg viewBox="0 0 200 200" fill="none">
+            <rect x="30" y="46" width="140" height="100" rx="10" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+            <path d="M30 56h140" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+            <circle cx="46" cy="51" r="3" fill="#e67e22"/>
+            <circle cx="58" cy="51" r="3" fill="#f39c12"/>
+            <circle cx="70" cy="51" r="3" fill="#27ae60"/>
+            <path d="M50 100l24 20 46-40" stroke="#5dade2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="60" y="150" width="80" height="10" rx="5" fill="rgba(255,255,255,.18)"/>
+            <rect x="75" y="166" width="50" height="8" rx="4" fill="rgba(255,255,255,.1)"/>
+          </svg>
+        </div>
+        <div class="wp-brand">
+          <div class="wp-brand-name">Kanyadet Teacher Portal</div>
+          <div class="wp-brand-tag" id="wpTag">Take attendance in under a minute, every morning.</div>
+          <div class="wp-tip-dots" id="wpDots"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="status-strip" id="status">
+    <div class="status-strip-inner">
+      <div class="status-left"><span class="status-dot"></span> <span id="connText">Checking connection…</span></div>
+      <div class="status-right">
+        <span>Local time <span class="mono" id="liveClock">--:--:--</span></span>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow-label">What's inside</span>
+        <h2>Six tools, one login.</h2>
+        <p>Everything replaces the loose spreadsheets and paper registers with one place that reads and writes the same student records the office relies on.</p>
+      </div>
+      <div class="feature-grid">
+
+        <div class="feature-card">
+          <div class="f-top"><div class="f-icon blue"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></div><span class="pill blue">Core</span></div>
+          <h3>Gradebook</h3>
+          <p>Enter marks per subject and Kanyadet turns them into CBC-banded results automatically — no manual grade lookup.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-top"><div class="f-icon teal"><svg viewBox="0 0 24 24"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><span class="pill teal">Daily</span></div>
+          <h3>Attendance</h3>
+          <p>Mark a class present in seconds — the same roll the office and parents both see, kept in sync.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-top"><div class="f-icon orange"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><span class="pill orange">Weekly</span></div>
+          <h3>Timetable</h3>
+          <p>See exactly where you're meant to be, period by period, without hunting for the printed sheet in the staffroom.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-top"><div class="f-icon red"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div><span class="pill red">Flag</span></div>
+          <h3>Class welfare</h3>
+          <p>Flag a pupil who needs a follow-up — lunch contribution gaps, wellbeing notes — routed straight to the office.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-top"><div class="f-icon gold"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><span class="pill gold">Feed</span></div>
+          <h3>Announcements</h3>
+          <p>Staff notices and term dates in one feed, so nothing important gets lost in a WhatsApp thread.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-top"><div class="f-icon purple"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><span class="pill purple">Directory</span></div>
+          <h3>Staff profiles</h3>
+          <p>Each teacher's classes, subjects and contact details, kept current for the office and for parents who need to reach them.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="try-it">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow-label">See it in action</span>
+        <h2>Try it, right here.</h2>
+        <p>A live preview — no sign-in needed. Mark a few pupils present, absent or late, and flip through a sample week's timetable.</p>
+      </div>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="demo-card-hdr"><span class="title">Sample register (demo)</span><span class="count" id="demoCount">0 / 6 present</span></div>
+          <div id="demoRegister"></div>
+          <button class="demo-reset" id="demoReset" type="button">Reset register</button>
+        </div>
+        <div class="demo-card">
+          <div class="demo-card-hdr"><span class="title">Sample timetable (demo)</span><span class="count mono" id="ttActiveLabel">MON</span></div>
+          <div class="tt-tabs" id="ttTabs"></div>
+          <div id="ttPeriods"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-band">
+    <div class="wrap" style="padding:56px 0;">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" data-count="6">0</div><div class="stat-label">tools behind one sign-in</div></div>
+        <div class="stat-card"><div class="stat-num" data-count="60"><sup>&lt;</sup>0<sup>s</sup></div><div class="stat-label">to mark a full register</div></div>
+        <div class="stat-card"><div class="stat-num" data-count="1">0</div><div class="stat-label">shared student record, no duplicates</div></div>
+        <div class="stat-card"><div class="stat-num" data-count="24">0<sup>/7</sup></div><div class="stat-label">access from any device</div></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="countdown" style="padding:40px 0">
+    <div class="wrap">
+      <div class="kcd">
+        <div><span class="kcd-tag">⏳ Countdown</span><h2 id="kcdTitle">Schools reopen in</h2><p>Monday, 4 January 2027</p></div>
+        <div class="kcd-grid" id="kcdGrid" role="timer">
+          <div><b data-u="d">--</b><span>Days</span></div><div><b data-u="h">--</b><span>Hours</span></div>
+          <div><b data-u="m">--</b><span>Minutes</span></div><div><b data-u="s">--</b><span>Seconds</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+  (() => {
+    const target = new Date('2027-01-04T00:00:00+03:00').getTime();
+    const cells = document.querySelectorAll('#kcdGrid b');
+    let timer;
+    function tick(){
+      const left = Math.max(0, target - Date.now()), t = Math.floor(left / 1000);
+      const v = { d: Math.floor(t / 86400), h: Math.floor(t / 3600) % 24, m: Math.floor(t / 60) % 60, s: t % 60 };
+      cells.forEach(c => c.textContent = String(v[c.dataset.u]).padStart(2, '0'));
+      if (!left) {
+        clearInterval(timer);
+        document.getElementById('kcdTitle').textContent = 'Schools have reopened. Welcome back!';
+        document.getElementById('kcdGrid').hidden = true;
+      }
+    }
+    timer = setInterval(tick, 1000);
+    tick();
+  })();
+  </script>
+
+  <section id="progress">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow-label">Right now</span>
+        <h2>Live from the school.</h2>
+        <div class="cal-source" id="liveStatsSource"><span class="cal-source-dot"></span>Sample figures — connecting…</div>
+      </div>
+      <div class="stats-grid cols-3">
+        <div class="stat-card">
+          <div class="stat-num mono" id="liveTeacherCount">🔒</div>
+          <div class="stat-label">KJSEA mean total points</div>
+        </div>
+        <div class="stat-card"><div class="stat-num mono" id="liveAnnCount">—</div><div class="stat-label">announcements on the board</div></div>
+        <div class="stat-card"><div class="stat-num mono" id="liveEventCount">—</div><div class="stat-label">upcoming events this term</div></div>
+      </div>
+      <div class="staff-directory" id="staffDirectory">
+        <div class="staff-directory-hdr">
+          <span class="title">Academic progress (KJSEA)</span>
+        </div>
+        <div class="staff-locked" id="staffLocked">
+          <div class="ap-peek"><div><em aria-hidden="true"><i style="height:40%"></i><i style="height:55%"></i><i style="height:68%"></i><i style="height:85%"></i></em><strong>See the journey</strong>Mean points compared year by year.</div><div><em aria-hidden="true"><i style="height:90%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:35%"></i></em><strong>Spot strengths</strong>Learning areas ranked, so support goes where needed.</div><div><em aria-hidden="true"><i style="height:50%"></i><i style="height:80%"></i><i style="height:65%"></i><i style="height:45%"></i></em><strong>Read it at a glance</strong>Performance levels in clear colours.</div></div>
+          <div class="staff-locked-icon">🔒</div>
+          <div class="staff-locked-title">New here? See how our learners are progressing</div>
+          <p class="staff-locked-sub">The bars above are only illustrations. Staff sign in with a school Google account to see the real results.</p>
+          <button class="btn btn-primary" id="staffSignInBtn" type="button">Sign in with Google</button>
+          <div class="staff-locked-err" id="staffSignInErr"></div>
+        </div>
+        <div class="staff-list" id="staffList" style="display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow-label">Getting started</span>
+        <h2>Three steps, first day of term.</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Sign in with your school account</h3>
+          <p>Use the email and password the office set up for you. Forgotten it? Ask the admin office to reset it.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Open your class</h3>
+          <p>Your assigned classes and subjects load automatically — nothing to configure on your end.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Mark, enter, and go</h3>
+          <p>Take attendance, enter scores, or check the timetable — each one saves straight to the school's records.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="term-dates">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow-label">This term</span>
+        <h2>Key dates at a glance.</h2>
+        <p>The same term calendar every teacher works from — exams, meetings and the next break, in one place.</p>
+        <div class="cal-source" id="calSource"><span class="cal-source-dot"></span>Sample dates — connecting…</div>
+      </div>
+      <div class="countdown-chip">
+        <div>
+          <div class="countdown-label">Counting down to</div>
+          <div class="countdown-event" id="countdownEvent">—</div>
+        </div>
+        <div class="countdown-num" id="countdownNum">—<sup>days</sup></div>
+      </div>
+      <div class="term-timeline" id="termTimeline"></div>
+    </div>
+  </section>
+
+
+  <section id="levels">
+    <div class="wrap">
+      <div class="section-head"><h2>Our classes.</h2></div>
+      <div class="stats-grid">
+        <div class="feature-card"><h3>Pre-primary</h3><p>PP1 and PP2</p></div>
+        <div class="feature-card"><h3>Lower primary</h3><p>Grades 1 to 3</p></div>
+        <div class="feature-card"><h3>Upper primary</h3><p>Grades 4 to 6</p></div>
+        <div class="feature-card"><h3>Junior School</h3><p>Grades 7 to 9</p></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px">
+        <a href="student-portal.html" class="btn btn-ghost">Textbook portal</a>
+        <a href="pp-results.html" class="btn btn-ghost">Pre-primary results</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="parents">
+    <div class="wrap">
+      <div class="section-head"><h2>Getting started for parents.</h2></div>
+      <div class="feature-grid">
+        <div class="feature-card"><h3>1. Ask for access</h3><p>Contact the school office to have your account approved.</p></div>
+        <div class="feature-card"><h3>2. Link your child</h3><p>Sign in, then enter your child’s name and UPI number.</p></div>
+        <div class="feature-card"><h3>3. Follow progress</h3><p>See grades, attendance and notices for your child’s class.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="section-head"><h2>Contact and visit us.</h2></div>
+      <div class="stats-grid">
+        <div class="feature-card"><h3>Location</h3><p>Kanyadet Primary &amp; Junior School, Akala<br>P.O. Box 45 - 40139, Akala, Kenya<br><a href="#visit">View on map</a></p></div>
+        <div class="feature-card"><h3>Email</h3><p style="overflow-wrap:anywhere"><a href="mailto:kanyadetprischool@gmail.com">kanyadetprischool@gmail.com</a></p><p id="contactPhone" hidden></p></div>
+        <div class="feature-card"><h3>Headteacher</h3><p>Mr Aggrey Ajwang</p></div>
+        <div class="feature-card"><h3>Term dates</h3><p>Opens: 4 January 2027<br><a href="#term-dates">See the school calendar</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow-label">Questions</span>
+        <h2>Frequently asked.</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false">I forgot my password — what do I do?<span class="chev">▾</span></button>
+          <div class="faq-a"><p>Ask the school admin office to reset it for you. You'll be given a new temporary password to sign in with, and can change it once you're in.</p></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false">Can I use the portal on my phone?<span class="chev">▾</span></button>
+          <div class="faq-a"><p>Yes — it works in any mobile browser, no app to install. Everything from the register to the gradebook is built to work on a small screen.</p></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false">What if I mark the wrong attendance?<span class="chev">▾</span></button>
+          <div class="faq-a"><p>You can correct it any time before the office locks the day's register. Tap the pupil's row again and choose the right status.</p></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false">Do parents see everything I enter?<span class="chev">▾</span></button>
+          <div class="faq-a"><p>No — parents only see their own child's grades, attendance and notices, never the whole class or other pupils' records.</p></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false">Who do I contact if something looks wrong?<span class="chev">▾</span></button>
+          <div class="faq-a"><p>Flag it from the portal's welfare tool, or speak to the admin office directly — either way it routes straight to them.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="demo-grid">
+        <div class="demo-card" style="display:flex;gap:18px;align-items:center;">
+          <img id="qrCodeImg" alt="QR code linking to the teacher sign-in page" width="104" height="104" style="border-radius:10px;background:#fff;padding:6px;flex-shrink:0;">
+          <div>
+            <div class="demo-card-hdr" style="border:none;padding:0;margin:0;"><span class="title">Scan to sign in on your phone</span></div>
+            <p style="font-size:.85rem;color:var(--text2);line-height:1.6;margin-top:6px;">Point your phone's camera at this code to open the sign-in page directly — no typing the address.</p>
+          </div>
+        </div>
+        <div class="demo-card" style="display:flex;flex-direction:column;justify-content:center;gap:10px;">
+          <div class="demo-card-hdr" style="border:none;padding:0;margin:0;"><span class="title">Take a copy with you</span></div>
+          <p style="font-size:.85rem;color:var(--text2);line-height:1.6;">A one-page reference — sign-in steps, and what's inside — to print or save as a PDF for the staffroom noticeboard.</p>
+          <button class="btn btn-ghost" id="downloadCheatSheetBtn" type="button" style="align-self:flex-start;">Download quick-reference (PDF)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta-banner">
+        <div>
+          <h2>Everything a teacher needs, in one place.</h2>
+          <p>Sign in with the account the school office set up for you.</p>
+        </div>
+        <a href="https://kanyadet-school-admin.web.app/teachers.html" class="btn btn-primary large">Sign in to your portal</a>
+      </div>
+    </div>
+  </section>
+
+<section class="sx" id="head"><div class="wrap"><div class="sx-grid">
+  <div class="sx-card"><h2 data-i18n="headT">Head teacher’s message</h2><p id="headMsg" data-i18n="soon">Coming soon.</p><strong id="headName"></strong><p id="motto"></p></div>
+  <div class="sx-card" id="admissions"><h2 data-i18n="admT">Admissions</h2><p data-i18n="admP">Joining us? Ask the school office about places and what to bring.</p><ul id="admList"></ul><a class="btn btn-primary" id="enquire" hidden data-i18n="enq">Enquire on WhatsApp</a>
+    <p><a class="btn btn-ghost" href="https://kanyadet-school-parents.web.app/" target="_blank" rel="noopener">Apply via Parent Portal</a></p>
+    <p>📧 <a href="mailto:kanyadetprischool@gmail.com">kanyadetprischool@gmail.com</a><br>📮 P.O. Box 45 - 40139, Akala, Kenya</p></div>
+  <div class="sx-card" id="downloads"><h2 data-i18n="dlT">Downloads</h2><div id="dlList" data-i18n="soon">Coming soon.</div></div>
+</div></div></section>
+<section class="sx" id="gallery" hidden><div class="wrap"><h2 data-i18n="galT">School life</h2><div class="sx-photos" id="photos"></div></div></section>
+<section class="sx" id="visit"><div class="wrap"><h2 data-i18n="mapT">Find us</h2>
+  <iframe class="sx-map" id="map" title="School location map" loading="lazy"></iframe>
+  <p><a class="btn btn-ghost" id="directions" target="_blank" rel="noopener" data-i18n="dir">Get directions</a></p>
+</div></section>
+<div class="fab">
+  <button type="button" id="langBtn">Kiswahili</button>
+  <button type="button" id="installBtn" hidden data-i18n="install">Install app</button>
+  <a id="callBtn" hidden data-i18n="call">Call office</a>
+  <a id="waBtn" class="wa" hidden target="_blank" rel="noopener">WhatsApp</a>
+</div>
+<script>
+(() => {
+  // ===== EDIT YOUR SCHOOL DETAILS HERE =====
+  const SITE = {
+    phone: '',            // e.g. '+2547XXXXXXXX'
+    headName: 'Mr Aggrey Ajwang, Headteacher', headMessage: '',
+    motto: 'We empower students to become critical thinkers, effective communicators, and independent problem-solvers.',
+    requirements: [],     // e.g. ['Birth certificate copy']
+    downloads: [
+      { title: 'Term dates 2025', file: './Docs/Circulars/M.O.E/TERM DATES 2025.pdf' },
+      { title: 'Revised learning areas', file: './Docs/Circulars/M.O.E/Revised Learning Areas.pdf' },
+      { title: 'CBE and timetabling guidelines', file: './Docs/Circulars/M.O.E/CBE and Timetabling Guidelines.pdf' }
+    ],
+    photos: [],           // e.g. [{ src: 'images/sports.jpg', alt: 'Sports day' }] (with parents' consent)
+    place: 'Kanyadet Primary School, Gem, Siaya, Kenya'
+  };
+  const $ = id => document.getElementById(id);
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  if (SITE.phone) {
+    const wa = 'https://wa.me/' + SITE.phone.replace(/\D/g, '');
+    $('callBtn').href = 'tel:' + SITE.phone; $('waBtn').href = wa; $('enquire').href = wa;
+    ['callBtn', 'waBtn', 'enquire'].forEach(i => $(i).hidden = false);
+    $('contactPhone').replaceChildren(make('a', { href: 'tel:' + SITE.phone, textContent: SITE.phone }));
+    $('contactPhone').hidden = false;
+  }
+  if (SITE.headMessage) { $('headMsg').textContent = SITE.headMessage; $('headMsg').removeAttribute('data-i18n'); }
+  $('headName').textContent = SITE.headName; $('motto').textContent = SITE.motto;
+  $('admList').append(...SITE.requirements.map(t => make('li', { textContent: t })));
+  if (SITE.downloads.length) {
+    $('dlList').removeAttribute('data-i18n');
+    $('dlList').replaceChildren(...SITE.downloads.map(d => make('a', { className: 'row', href: d.file, textContent: '⬇ ' + d.title, download: '' })));
+  }
+  if (SITE.photos.length) {
+    $('photos').append(...SITE.photos.map(p => make('img', { src: p.src, alt: p.alt, loading: 'lazy' })));
+    $('gallery').hidden = false;
+  }
+  const q = encodeURIComponent(SITE.place);
+  $('map').src = 'https://www.google.com/maps?output=embed&q=' + q;
+  $('directions').href = 'https://www.google.com/maps/dir/?api=1&destination=' + q;
+
+  // ===== English / Kiswahili =====
+  const SW = { headT: 'Ujumbe wa Mwalimu Mkuu', soon: 'Inakuja hivi karibuni.', admT: 'Usajili', admP: 'Unataka kujiunga nasi? Uliza ofisi ya shule kuhusu nafasi na mahitaji.', enq: 'Uliza kwa WhatsApp', dlT: 'Vipakuliwa', galT: 'Maisha ya shule', mapT: 'Tupate', dir: 'Pata maelekezo', install: 'Sakinisha programu', call: 'Piga simu ofisini', kcd: 'Shule zinafunguliwa baada ya' };
+  $('kcdTitle')?.setAttribute('data-i18n', 'kcd');
+  let lang = 'en';
+  try { lang = localStorage.getItem('lang') || 'en'; } catch (e) {}
+  function apply() {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.dataset.en ||= el.textContent;
+      el.textContent = lang === 'sw' ? SW[el.dataset.i18n] : el.dataset.en;
+    });
+    document.documentElement.lang = lang;
+    $('langBtn').textContent = lang === 'sw' ? 'English' : 'Kiswahili';
+  }
+  $('langBtn').onclick = () => { lang = lang === 'sw' ? 'en' : 'sw'; try { localStorage.setItem('lang', lang); } catch (e) {} apply(); };
+  apply();
+
+  // ===== Install and offline =====
+  let prompt;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('installBtn').hidden = false; });
+  $('installBtn').onclick = async () => { await prompt?.prompt(); $('installBtn').hidden = true; };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+
+</main>
+
+<!-- Printable quick-reference sheet — hidden on screen, shown only when printing -->
+<div class="print-sheet" id="printSheet">
+  <h1>Kanyadet Primary &amp; Junior School — Teacher Portal Quick Reference</h1>
+  <h2>Getting started</h2>
+  <ul>
+    <li>1. Sign in with the school account the admin office set up for you.</li>
+    <li>2. Your assigned classes and subjects load automatically.</li>
+    <li>3. Take attendance, enter scores, or check the timetable — each saves straight to the school's records.</li>
+  </ul>
+  <h2>What's inside</h2>
+  <ul>
+    <li>Gradebook — enter marks, CBC bands calculate automatically.</li>
+    <li>Attendance — mark a class present in seconds, synced with the office.</li>
+    <li>Timetable — see the week's periods at a glance.</li>
+    <li>Class welfare — flag a pupil who needs a follow-up.</li>
+    <li>Announcements — staff notices and term dates in one feed.</li>
+    <li>Staff profiles — classes, subjects and contact details kept current.</li>
+  </ul>
+  <h2>Questions?</h2>
+  <ul><li>Contact the school admin office, or use the welfare/flag tool inside the portal.</li></ul>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-inner">
+      <div class="brand">
+        <span class="brand-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M6 11v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5"/></svg>
+        </span>
+        <span class="brand-text">
+          <div class="b-name">Kanyadet Primary &amp; Junior School</div>
+          <div class="b-role">Akala, Kenya</div>
+        </span>
+      </div>
+      <div class="footer-links">
+        <a href="#features">What's inside</a>
+        <a href="#how">How it works</a>
+        <a href="https://kanyadet-school-admin.web.app/teachers.html">Sign in</a>
+      </div>
+    </div>
+    <div class="fine mono">© <span id="year"></span> KANYADET PRIMARY &amp; JUNIOR SCHOOL — STAFF USE ONLY</div>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<div class="back-to-top-wrap hidden" id="backToTopWrap">
+  <svg class="back-to-top-ring" viewBox="0 0 56 56">
+    <circle cx="28" cy="28" r="25"></circle>
+    <circle class="progress" cx="28" cy="28" r="25"></circle>
+  </svg>
+  <button class="back-to-top-btn" id="backToTopBtn" aria-label="Back to top">↑</button>
+</div>
+
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* Theme toggle, persisted */
+  const root = document.documentElement;
+  const themeToggle = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('kanyadet-theme');
+  if (savedTheme) root.setAttribute('data-theme', savedTheme);
+  themeToggle.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('kanyadet-theme', next);
+  });
+
+  /* Rotating taglines in the wave panel */
+  const tags = [
+    'Take attendance in under a minute, every morning.',
+    'Enter scores once — CBC bands calculate themselves.',
+    'Check the weekly timetable without leaving your desk.',
+    'One shared register the office can see too.'
+  ];
+  let tagIndex = 0;
+  const tagEl = document.getElementById('wpTag');
+  const dotsEl = document.getElementById('wpDots');
+  dotsEl.innerHTML = tags.map((_, i) => `<span class="wp-tip-dot${i === 0 ? ' active' : ''}"></span>`).join('');
+  const dotEls = Array.from(dotsEl.children);
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function rotateTag(){
+    tagEl.classList.add('fading');
+    setTimeout(() => {
+      tagIndex = (tagIndex + 1) % tags.length;
+      tagEl.textContent = tags[tagIndex];
+      dotEls.forEach((d, i) => d.classList.toggle('active', i === tagIndex));
+      tagEl.classList.remove('fading');
+    }, 350);
+  }
+  if (!prefersReduced) setInterval(rotateTag, 4200);
+
+  /* Live clock + last-sync ticker */
+  const clockEl = document.getElementById('liveClock');
+  function tickClock(){
+    clockEl.textContent = new Date().toLocaleTimeString('en-GB', { hour12:false });
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+
+  /* Count-up stats on scroll into view */
+  const statEls = document.querySelectorAll('.stat-num');
+  function animateCount(el){
+    const target = Number(el.dataset.count);
+    if (!target || prefersReduced){ return; }
+    const supStart = el.querySelector('sup:first-child');
+    const supEnd = el.querySelector('sup:last-child');
+    const prefix = supStart ? supStart.outerHTML : '';
+    const suffix = supEnd && supEnd !== supStart ? supEnd.outerHTML : '';
+    let current = 0;
+    const step = Math.max(1, Math.round(target / 30));
+    const iv = setInterval(() => {
+      current += step;
+      if (current >= target){ current = target; clearInterval(iv); }
+      el.innerHTML = prefix + current + suffix;
+    }, 25);
+  }
+  if ('IntersectionObserver' in window){
+    const statIO = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting){
+          animateCount(entry.target);
+          statIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    statEls.forEach(el => statIO.observe(el));
+  }
+
+  /* Reveal on scroll */
+  const revealTargets = document.querySelectorAll('.feature-card, .step, .stat-card, .demo-card, .faq-item, .term-item');
+  revealTargets.forEach(el => { el.style.opacity = 0; el.style.transform = 'translateY(14px)'; });
+  if ('IntersectionObserver' in window && !prefersReduced){
+    const revealIO = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting){
+          entry.target.style.transition = 'opacity .55s ease, transform .55s ease';
+          entry.target.style.opacity = 1;
+          entry.target.style.transform = 'translateY(0)';
+          revealIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealTargets.forEach(el => revealIO.observe(el));
+  } else {
+    revealTargets.forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
+  }
+
+/* Back to top with progress ring */
+  const backWrap = document.getElementById('backToTopWrap');
+  const backBtn = document.getElementById('backToTopBtn');
+  const progressRing = backWrap.querySelector('.progress');
+  const circumference = 2 * Math.PI * 25;
+  function updateBackToTop(){
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    const progress = Math.min(scrollTop / maxScroll, 1);
+    progressRing.style.strokeDashoffset = String(circumference * (1 - progress));
+    backWrap.classList.toggle('hidden', progress <= 0.02);
+  }
+  updateBackToTop();
+  window.addEventListener('scroll', updateBackToTop, { passive:true });
+  backBtn.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+
+  /* Scroll progress bar */
+  const scrollProgress = document.getElementById('scrollProgress');
+  function updateScrollProgress(){
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    scrollProgress.style.width = (Math.min(scrollTop / maxScroll, 1) * 100) + '%';
+  }
+  updateScrollProgress();
+  window.addEventListener('scroll', updateScrollProgress, { passive:true });
+
+  /* Notifications dropdown */
+  const notifBtn = document.getElementById('notifBtn');
+  const notifPop = document.getElementById('notifPop');
+  const notifDot = document.getElementById('notifDot');
+  const notifClear = document.getElementById('notifClear');
+  notifBtn.addEventListener('click', (e) => { e.stopPropagation(); notifPop.classList.toggle('open'); });
+  notifClear.addEventListener('click', () => { notifDot.classList.remove('show'); notifPop.classList.remove('open'); });
+  document.addEventListener('click', (e) => {
+    if (!notifPop.contains(e.target) && e.target !== notifBtn) notifPop.classList.remove('open');
+  });
+
+  /* Try-it: interactive attendance register */
+  const demoStudents = ['A. Otieno', 'B. Adhiambo', 'C. Wafula', 'D. Nyambura', 'E. Kiptoo', 'F. Achieng'];
+  const demoState = {};
+  const demoRegisterEl = document.getElementById('demoRegister');
+  const demoCountEl = document.getElementById('demoCount');
+  function renderDemoRegister(){
+    demoRegisterEl.innerHTML = demoStudents.map((name, i) => `
+      <div class="reg-row">
+        <span class="name">${name}</span>
+        <span class="att-actions">
+          <button class="att-btn P${demoState[i] === 'P' ? ' on' : ''}" data-i="${i}" data-v="P" type="button">P</button>
+          <button class="att-btn A${demoState[i] === 'A' ? ' on' : ''}" data-i="${i}" data-v="A" type="button">A</button>
+          <button class="att-btn L${demoState[i] === 'L' ? ' on' : ''}" data-i="${i}" data-v="L" type="button">L</button>
+        </span>
+      </div>
+    `).join('');
+    demoRegisterEl.querySelectorAll('.att-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = btn.dataset.i, v = btn.dataset.v;
+        demoState[i] = demoState[i] === v ? undefined : v;
+        renderDemoRegister();
+        updateDemoCount();
+      });
+    });
+  }
+  function updateDemoCount(){
+    const present = Object.values(demoState).filter(v => v === 'P').length;
+    demoCountEl.textContent = `${present} / ${demoStudents.length} present`;
+  }
+  renderDemoRegister();
+  updateDemoCount();
+  document.getElementById('demoReset').addEventListener('click', () => {
+    Object.keys(demoState).forEach(k => delete demoState[k]);
+    renderDemoRegister();
+    updateDemoCount();
+  });
+
+  /* Try-it: weekly timetable preview */
+  const ttData = {
+    MON: [{ time:'8:00', subj:'Mathematics', room:'Rm 5' }, { time:'9:40', subj:'English', room:'Rm 5' }, { time:'11:20', subj:'Science', room:'Lab 1' }],
+    TUE: [{ time:'8:00', subj:'Kiswahili', room:'Rm 5' }, { time:'9:40', subj:'Social Studies', room:'Rm 5' }, { time:'11:20', subj:'CRE', room:'Rm 5' }],
+    WED: [{ time:'8:00', subj:'Mathematics', room:'Rm 5' }, { time:'9:40', subj:'Physical Ed.', room:'Field' }, { time:'11:20', subj:'English', room:'Rm 5' }],
+    THU: [{ time:'8:00', subj:'Science', room:'Lab 1' }, { time:'9:40', subj:'Art & Craft', room:'Rm 5' }, { time:'11:20', subj:'Mathematics', room:'Rm 5' }],
+    FRI: [{ time:'8:00', subj:'English', room:'Rm 5' }, { time:'9:40', subj:'Kiswahili', room:'Rm 5' }, { time:'11:20', subj:'Games', room:'Field' }]
+  };
+  const ttDays = Object.keys(ttData);
+  let ttActive = 'MON';
+  const ttTabsEl = document.getElementById('ttTabs');
+  const ttPeriodsEl = document.getElementById('ttPeriods');
+  const ttActiveLabelEl = document.getElementById('ttActiveLabel');
+  function renderTT(){
+    ttTabsEl.innerHTML = ttDays.map(d => `<button class="tt-tab${d === ttActive ? ' active' : ''}" data-d="${d}" type="button">${d}</button>`).join('');
+    ttPeriodsEl.innerHTML = ttData[ttActive].map(p => `
+      <div class="tt-period">
+        <span class="tt-time">${p.time}</span>
+        <span><span class="tt-subject">${p.subj}</span><br><span class="tt-room">${p.room}</span></span>
+      </div>
+    `).join('');
+    ttActiveLabelEl.textContent = ttActive;
+    ttTabsEl.querySelectorAll('.tt-tab').forEach(btn => {
+      btn.addEventListener('click', () => { ttActive = btn.dataset.d; renderTT(); });
+    });
+  }
+  renderTT();
+
+  /* FAQ accordion */
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.querySelector('.faq-q').addEventListener('click', e => e.currentTarget.setAttribute('aria-expanded', item.classList.toggle('open')));
+  });
+
+/* Accessibility panel */
+  const a11yBtn = document.getElementById('a11yBtn');
+  const a11yPop = document.getElementById('a11yPop');
+  const fontLevelEl = document.getElementById('fontLevel');
+  const contrastSwitch = document.getElementById('contrastSwitch');
+  const motionSwitch = document.getElementById('motionSwitch');
+  const fontSteps = [87.5, 100, 112.5, 125, 137.5];
+  let fontIdx = Number(localStorage.getItem('kanyadet-font-idx')) || 1;
+  let contrastOn = localStorage.getItem('kanyadet-contrast') === '1';
+  let motionOn = localStorage.getItem('kanyadet-motion') === '1';
+
+  function applyA11y(){
+    document.documentElement.style.fontSize = fontSteps[fontIdx] + '%';
+    fontLevelEl.textContent = fontSteps[fontIdx] + '%';
+    document.documentElement.setAttribute('data-contrast', contrastOn ? 'high' : 'normal');
+    contrastSwitch.classList.toggle('on', contrastOn);
+    contrastSwitch.setAttribute('aria-checked', String(contrastOn));
+    document.documentElement.setAttribute('data-motion', motionOn ? 'reduced' : 'normal');
+    motionSwitch.classList.toggle('on', motionOn);
+    motionSwitch.setAttribute('aria-checked', String(motionOn));
+  }
+  applyA11y();
+
+  a11yBtn.addEventListener('click', (e) => { e.stopPropagation(); a11yPop.classList.toggle('open'); });
+  document.addEventListener('click', (e) => {
+    if (!a11yPop.contains(e.target) && e.target !== a11yBtn) a11yPop.classList.remove('open');
+  });
+  document.getElementById('fontUp').addEventListener('click', () => {
+    fontIdx = Math.min(fontIdx + 1, fontSteps.length - 1);
+    localStorage.setItem('kanyadet-font-idx', fontIdx);
+    applyA11y();
+  });
+  document.getElementById('fontDown').addEventListener('click', () => {
+    fontIdx = Math.max(fontIdx - 1, 0);
+    localStorage.setItem('kanyadet-font-idx', fontIdx);
+    applyA11y();
+  });
+  contrastSwitch.addEventListener('click', () => {
+    contrastOn = !contrastOn;
+    localStorage.setItem('kanyadet-contrast', contrastOn ? '1' : '0');
+    applyA11y();
+  });
+  motionSwitch.addEventListener('click', () => {
+    motionOn = !motionOn;
+    localStorage.setItem('kanyadet-motion', motionOn ? '1' : '0');
+    applyA11y();
+  });
+  document.getElementById('a11yReset').addEventListener('click', () => {
+    fontIdx = 1; contrastOn = false; motionOn = false;
+    localStorage.removeItem('kanyadet-font-idx');
+    localStorage.removeItem('kanyadet-contrast');
+    localStorage.removeItem('kanyadet-motion');
+    applyA11y();
+  });
+
+  /* Term calendar + countdown — starts with sample dates, replaced live by Firebase below */
+  const fallbackTermDates = [];
+  const termTimelineEl = document.getElementById('termTimeline');
+  const countdownEventEl = document.getElementById('countdownEvent');
+  const countdownNumEl = document.getElementById('countdownNum');
+  const calSourceEl = document.getElementById('calSource');
+  const dateFmt = { month: 'short', day: 'numeric' };
+  const CAL_TYPE_PILL = { exam: 'purple', holiday: 'teal', meeting: 'blue', deadline: 'red', event: 'orange' };
+  const CAL_TYPE_LABEL = { exam: 'Exam', holiday: 'Holiday', meeting: 'Meeting', deadline: 'Deadline', event: 'Event' };
+
+  function renderTermCalendar(events, opts){
+    opts = opts || {};
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const upcoming = events.filter(ev => ev.date >= today).slice(0, 6);
+
+    if (calSourceEl){
+      calSourceEl.textContent = opts.live ? 'Synced with the school calendar' : 'Connecting to the school calendar…';
+      calSourceEl.classList.toggle('live', !!opts.live);
+    }
+
+    if (!upcoming.length){
+      termTimelineEl.innerHTML = '<div class="term-item"><span class="term-body"><span class="t-title">No upcoming events</span><br><span class="t-sub">Check back once the office adds new term dates.</span></span></div>';
+      countdownEventEl.textContent = 'No upcoming dates';
+      countdownNumEl.textContent = '—';
+      return;
+    }
+
+    termTimelineEl.innerHTML = upcoming.map(d => `
+      <div class="term-item">
+        <span class="term-date">${d.date.toLocaleDateString('en-GB', dateFmt).toUpperCase()}</span>
+        <span class="term-body">
+          <span class="t-title">${esc(d.title)}${d.type ? ` <span class="pill ${CAL_TYPE_PILL[d.type] || 'orange'}">${CAL_TYPE_LABEL[d.type] || 'Event'}</span>` : ''}</span>
+          <br><span class="t-sub">${esc(d.notes)}</span>
+        </span>
+      </div>
+    `).join('');
+
+    const next = upcoming[0];
+    const daysLeft = Math.round((next.date - today) / 86400000);
+    countdownEventEl.textContent = next.title;
+    countdownNumEl.innerHTML = daysLeft <= 0 ? 'Today' : `${daysLeft}<sup>${daysLeft === 1 ? 'day' : 'days'}</sup>`;
+  }
+  window.renderTermCalendar = renderTermCalendar;
+  renderTermCalendar(fallbackTermDates, { live: false });
+
+/* QR code — points at wherever this page's sign-in link actually resolves.
+     Falls back to a plain relative path if the browser context (e.g. a
+     sandboxed preview) won't allow resolving an absolute URL. */
+  const qrImg = document.getElementById('qrCodeImg');
+  let signInUrl = 'https://kanyadet-school-admin.web.app/teachers.html';
+  try {
+    signInUrl = new URL('https://kanyadet-school-admin.web.app/teachers.html', document.baseURI).href;
+  } catch (e) {
+    try {
+      signInUrl = new URL('https://kanyadet-school-admin.web.app/teachers.html', location.href).href;
+    } catch (e2) {
+      console.warn('Could not resolve an absolute sign-in URL for the QR code; using a relative path instead.', e2);
+    }
+  }
+  qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=208x208&margin=6&data=${encodeURIComponent(signInUrl)}`;
+
+  /* Downloadable quick-reference — uses the browser's print-to-PDF */
+  document.getElementById('downloadCheatSheetBtn').addEventListener('click', () => {
+    window.print();
+  });
+</script>
+
+<!--
+  Live calendar sync — reuses the school's existing Firebase config and paths
+  (the same js/config.js imported by index.html), so no keys are duplicated
+  here. This page only ever reads CALENDAR_PATH; it never writes.
+  Deploy this file in the same folder as index.html (next to /js/config.js)
+  for the sync to connect. If that file isn't reachable — e.g. previewing
+  this page on its own — the section quietly falls back to the sample
+  dates above instead of breaking.
+-->
+<script type="module">
+  (async () => {
+    let liveEventCount = null, liveAnnCount = null, liveTeacherCount = null;
+    const liveStatsSourceEl = document.getElementById('liveStatsSource');
+
+    function paintLiveStats(){
+      const teacherEl = document.getElementById('liveTeacherCount');
+      const annEl = document.getElementById('liveAnnCount');
+      const eventEl = document.getElementById('liveEventCount');
+      if (liveTeacherCount !== null) teacherEl.textContent = liveTeacherCount;
+      if (liveAnnCount !== null) annEl.textContent = liveAnnCount;
+      if (liveEventCount !== null) eventEl.textContent = liveEventCount;
+      if (liveAnnCount !== null && liveEventCount !== null && liveStatsSourceEl){
+        liveStatsSourceEl.innerHTML = '<span class="cal-source-dot"></span>Synced with the school database';
+        liveStatsSourceEl.classList.add('live');
+      }
+    }
+
+    try {
+      const [
+        { initializeApp, getApps },
+        { getDatabase, ref, onValue },
+        { getFirestore, collection, getDocs },
+        { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup },
+        configModule
+      ] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+        import('./js/config.js')
+      ]);
+      const { FIREBASE_CONFIG, PATHS } = configModule;
+      const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+      const db = getDatabase(app);
+      const fst = getFirestore(app);
+
+      onValue(ref(db, '.info/connected'), s => {
+        document.getElementById('connText').textContent = s.val() ? 'Connected to the school database' : 'Offline — live data may be out of date';
+      });
+
+      /* Calendar — term dates + upcoming-event count */
+      onValue(ref(db, PATHS.CALENDAR_PATH), (snap) => {
+        const data = snap.val() || {};
+        const events = Object.values(data)
+          .filter(ev => ev && ev.date)
+          .map(ev => ({
+            title: ev.title || 'Untitled',
+            date: new Date(ev.date + 'T00:00:00'),
+            type: ev.type || 'event',
+            notes: ev.notes || ''
+          }))
+          .filter(ev => !isNaN(ev.date))
+          .sort((a, b) => a.date - b.date);
+
+        if (typeof window.renderTermCalendar === 'function'){
+          window.renderTermCalendar(events, { live: true });
+        }
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        liveEventCount = events.filter(ev => ev.date >= today).length;
+        paintLiveStats();
+      }, (err) => {
+        console.warn('Calendar sync unavailable — showing sample term dates.', err);
+      });
+
+      /* Announcements — notification bell + live count */
+      onValue(ref(db, PATHS.ANNOUNCEMENTS_PATH), (snap) => {
+        const data = snap.val() || {};
+        const anns = Object.values(data)
+          .filter(a => a && a.title)
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        liveAnnCount = anns.length;
+        paintLiveStats();
+
+        const notifList = document.getElementById('notifList');
+        const notifDot = document.getElementById('notifDot');
+        if (notifList){
+          if (!anns.length){
+            notifList.innerHTML = '<div class="notif-item"><div class="notif-body"><div class="notif-title">No announcements yet</div></div></div>';
+          } else {
+            const typeIcon = { urgent: '🚨', event: '🏅', finance: '🍽️', info: '📝' };
+            notifList.innerHTML = anns.slice(0, 5).map(a => {
+              const days = a.createdAt ? Math.max(0, Math.round((Date.now() - a.createdAt) / 86400000)) : null;
+              const when = days === null ? '' : (days === 0 ? 'Today' : days === 1 ? '1 day ago' : `${days} days ago`);
+              return `<div class="notif-item"><div class="notif-ico">${typeIcon[a.type] || '📢'}</div><div class="notif-body"><div class="notif-title">${esc(a.title)}</div><div class="notif-meta">${when}</div></div></div>`;
+            }).join('');
+          }
+          if (notifDot) notifDot.classList.toggle('show', anns.length > 0);
+        }
+      }, (err) => {
+        console.warn('Announcements sync unavailable — showing sample notices.', err);
+      });
+
+      /* Teaching staff — the real roster lives in Firestore "users" (same
+         collection teachers.html and the admin app use). Its security
+         rules only allow `list` for a signed-in Teacher or Advanced Admin
+         account, so an anonymous visitor can't read it — by design, since
+         these docs likely include emails and phone numbers. Instead of
+         faking a number, gate the panel behind sign-in. */
+      const auth = getAuth(app);
+      const signInBtn = document.getElementById('staffSignInBtn');
+      const signInErr = document.getElementById('staffSignInErr');
+      const lockedEl = document.getElementById('staffLocked');
+      const listWrapEl = document.getElementById('staffList');
+      async function fetchProgress(){
+        signInErr.textContent = '';
+        try {
+          const years = [];
+          for (let y = 2025; y <= new Date().getFullYear(); y++) {
+            const path = y === 2025 ? 'adminPortal/assessments' : 'adminPortal/assessmentsByYear/' + y;
+            let val = null;
+            await new Promise((res, rej) => onValue(ref(db, path), s => { val = s.val(); res(); }, rej, { onlyOnce: true }));
+            const recs = Object.values(val || {}).filter(r => r && r.subjects);
+            if (recs.length) years.push({ year: y, recs });
+          }
+          renderProgress(years);
+          lockedEl.style.display = 'none';
+          listWrapEl.style.display = 'block';
+        } catch (err) {
+          console.warn('Results read failed.', err);
+          signInErr.textContent = "Signed in, but the results couldn't be loaded. This account may not have staff access.";
+        }
+      }
+
+      function renderProgress(years){
+        if (!years.length) { listWrapEl.innerHTML = '<div class="staff-empty">No KJSEA results saved yet.</div>'; return; }
+        const LV = [['E','Exceeding','#16a34a'],['M','Meeting','#2563eb'],['A','Approaching','#d97706'],['B','Below','#dc2626']];
+        const mean = a => a.length ? a.reduce((t, n) => t + n, 0) / a.length : 0;
+        const stats = years.map(({ year, recs }) => {
+          const totals = recs.map(r => parseFloat(r.totalPoints) || 0);
+          const areas = {}, count = { E:0, M:0, A:0, B:0 }, sex = { M:[], F:[] };
+          recs.forEach((r, i) => {
+            Object.values(r.subjects).forEach(x => {
+              (areas[x.name] ||= []).push(Number(x.points) || 0);
+              const l = String(x.performanceLevel || '').trim().charAt(0).toUpperCase();
+              if (l in count) count[l]++;
+            });
+            sex[String(r.gender || '').trim().charAt(0).toUpperCase()]?.push(totals[i]);
+          });
+          const graded = count.E + count.M + count.A + count.B;
+          const pct = Object.fromEntries(Object.entries(count).map(([k, v]) => [k, graded ? 100 * v / graded : 0]));
+          return { year, n: recs.length, mean: mean(totals), best: Math.max(...totals), pct, sex,
+                   areas: Object.fromEntries(Object.entries(areas).map(([k, v]) => [k, mean(v)])) };
+        });
+        const delta = (now, before) => before === undefined ? '<span class="ap-sub">—</span>'
+          : `<span class="${now >= before ? 'ap-up' : 'ap-down'}">${now >= before ? '▲' : '▼'} ${Math.abs(now - before).toFixed(now <= 8 && before <= 8 ? 2 : 1)}</span>`;
+        const kpi = (label, value, note) => `<div class="ap-box"><div class="ap-sub">${label}</div><div class="ap-num">${value}</div><div class="ap-sub">${note}</div></div>`;
+        const top = Math.max(...stats.map(x => x.mean)) || 1;
+
+        function paint(i){
+          const c = stats[i], p = stats[i - 1];
+          const ranked = Object.entries(c.areas).sort((a, b) => b[1] - a[1]);
+          const [hi, lo] = [ranked[0] || ['—', 0], ranked[ranked.length - 1] || ['—', 0]];
+          listWrapEl.innerHTML = `<div class="ap">
+            <div class="ap-tabs">${stats.map((x, k) => `<button type="button" data-i="${k}" aria-pressed="${k === i}">${x.year}</button>`).join('')}</div>
+            <div class="ap-hero">
+              <div class="ap-ring" style="--p:${Math.round(c.pct.E + c.pct.M)}"><span>${Math.round(c.pct.E + c.pct.M)}%</span></div>
+              <div><h3>${!p ? `Our ${c.year} results` : c.mean > p.mean ? `📈 Up from ${p.year}` : c.mean < p.mean ? `Room to grow after ${p.year}` : `Level with ${p.year}`}</h3>
+              <p>${Math.round(c.pct.E + c.pct.M)}% of grades met or exceeded expectations. Strongest learning area: ${esc(hi[0])}. Next focus: ${esc(lo[0])}.</p></div>
+            </div>
+            <div class="ap-kpis">
+              ${kpi('Mean total points', c.mean.toFixed(1), p ? delta(c.mean, p.mean) + ' on ' + p.year : 'No earlier year')}
+              ${kpi('Learners', c.n, 'Highest total: ' + c.best)}
+              ${kpi('EE + ME grades', Math.round(c.pct.E + c.pct.M) + '%', p ? delta(c.pct.E + c.pct.M, p.pct.E + p.pct.M) + ' percentage points' : 'All learning areas')}
+              ${kpi('Strongest area', hi[1].toFixed(2), esc(hi[0]))}
+              ${kpi('Needs most support', lo[1].toFixed(2), esc(lo[0]))}
+            </div>
+            <div class="ap-two">
+              <div class="ap-box"><h4>Mean points by year</h4><div class="ap-cols">${stats.map(x => `<div class="ap-col"><span>${x.mean.toFixed(1)}</span><i style="height:${70 * x.mean / top}%"></i><span>${x.year}</span></div>`).join('')}</div></div>
+              <div class="ap-box"><h4>Performance levels, ${c.year}</h4>
+                <div class="ap-stack">${LV.map(([k, , col]) => `<i style="width:${c.pct[k]}%;background:${col}"></i>`).join('')}</div>
+                <div class="ap-key">${LV.map(([k, name, col]) => `<span><b style="background:${col}"></b>${name} ${c.pct[k].toFixed(0)}%</span>`).join('')}</div>
+                <h4 style="margin-top:20px">Mean total points by gender</h4>
+                <div class="ap-key">${[['M','Boys'],['F','Girls']].map(([k, name]) => `<span>${name}: <strong>${c.sex[k].length ? mean(c.sex[k]).toFixed(1) : '—'}</strong> (${c.sex[k].length})</span>`).join('')}</div>
+              </div>
+            </div>
+            <div class="ap-box"><h4>Learning areas, mean out of 8 (change from ${p ? p.year : 'previous year'})</h4>
+              ${ranked.map(([n, m]) => `<div class="ap-row"><span>${esc(n)}</span><span class="ap-track"><i style="width:${Math.min(100, m / 8 * 100)}%"></i></span><strong>${m.toFixed(2)}</strong>${delta(m, p?.areas[n])}</div>`).join('')}
+            </div>
+            <details class="ap-box ap-help"><summary>New to CBC results? How to read this</summary><p><b>EE</b> exceeding, <b>ME</b> meeting, <b>AE</b> approaching and <b>BE</b> below expectations. Each learning area is scored out of 8 points, and a learner's total adds up all their areas.</p></details></div>`;
+          listWrapEl.querySelectorAll('[data-i]').forEach(b => b.onclick = () => paint(+b.dataset.i));
+        }
+        liveTeacherCount = stats[stats.length - 1].mean.toFixed(1);
+        paintLiveStats();
+        paint(stats.length - 1);
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) fetchProgress();
+      });
+
+      signInBtn?.addEventListener('click', async () => {
+        signInErr.textContent = '';
+        signInBtn.disabled = true;
+        signInBtn.textContent = 'Signing in…';
+        try {
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          signInErr.textContent = err?.code === 'auth/popup-closed-by-user'
+            ? 'Sign-in was cancelled.'
+            : 'Could not sign in — please try again.';
+        } finally {
+          signInBtn.disabled = false;
+          signInBtn.textContent = 'Sign in with Google';
+        }
+      });
+    } catch (err) {
+      document.getElementById('connText').textContent = 'Live data unavailable';
+      console.warn('Firebase not connected — showing sample data throughout.', err);
+    }
+
+    function initials(name){
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+    }
+  })();
+</script>
+
+<div class="mm-backdrop" id="menuBackdrop"></div>
+<script>
+(() => {
+  const btn = document.getElementById('burgerBtn'), menu = document.getElementById('mobileMenu'), back = document.getElementById('menuBackdrop');
+  const set = open => {
+    btn.setAttribute('aria-expanded', open);
+    menu.classList.toggle('open', open);
+    back.classList.toggle('open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  btn.addEventListener('click', () => set(!menu.classList.contains('open')));
+  back.addEventListener('click', () => set(false));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { set(false); btn.focus(); } });
+  matchMedia('(min-width: 1200px)').addEventListener('change', e => { if (e.matches) set(false); });
+})();
+</script>
+<style>
+#scrollBar{position:fixed;top:0;left:0;height:3px;width:100%;background:#ffb020;transform-origin:left;transform:scaleX(0);z-index:100}
+#netNote{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:#7c2d12;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px}
+#netNote[hidden],#topBtn[hidden]{display:none}
+#faqSearch{width:100%;padding:12px 16px;margin:0 0 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}
+</style>
+<div id="scrollBar" aria-hidden="true"></div>
+<div id="netNote" role="status" hidden>You’re offline. Some information may be out of date.</div>
+<script>
+(() => {
+  const dock = document.querySelector('.fab'), root = document.documentElement;
+  const button = (id, text, onclick) => dock.appendChild(Object.assign(document.createElement('button'), { type: 'button', id, textContent: text, onclick }));
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  // Larger text
+  let size = 0;
+  try { size = +localStorage.getItem('textSize') || 0; } catch (e) {}
+  const zoom = () => document.querySelectorAll('main').forEach(m => m.style.zoom = [1, 1.12, 1.25][size]);
+  button('sizeBtn', 'A+ Text size', () => { size = (size + 1) % 3; save('textSize', size); zoom(); });
+  zoom();
+
+  // Share the page
+  const share = button('shareBtn', 'Share', async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url: location.href });
+      else { await navigator.clipboard.writeText(location.href); share.textContent = 'Link copied'; setTimeout(() => share.textContent = 'Share', 2000); }
+    } catch (e) {}
+  });
+
+  // Reading progress
+  const onScroll = () => {
+    const max = root.scrollHeight - innerHeight;
+    document.getElementById('scrollBar').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Offline notice
+  const net = () => document.getElementById('netNote').hidden = navigator.onLine;
+  addEventListener('online', net); addEventListener('offline', net); net();
+
+  // FAQ search
+  const items = [...document.querySelectorAll('#faq details, #faq .faq-item')];
+  if (items.length) {
+    const box = Object.assign(document.createElement('input'), { id: 'faqSearch', type: 'search', placeholder: 'Search questions…' });
+    box.setAttribute('aria-label', 'Search questions');
+    box.oninput = () => items.forEach(i => i.style.display = i.textContent.toLowerCase().includes(box.value.trim().toLowerCase()) ? '' : 'none');
+    items[0].before(box);
+  }
+})();
+</script>
+
+<style>
+#kToast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;z-index:2000;width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:14px;padding:14px 16px 14px 20px;border-radius:18px;color:#fff;background:linear-gradient(135deg,var(--brand-1),var(--brand-2),var(--brand-3));box-shadow:0 16px 40px rgba(0,0,0,.3);text-align:center;line-height:1.35;transform:translate(-50%,-160%);opacity:0;visibility:hidden;transition:transform .6s cubic-bezier(.2,.9,.3,1.2),opacity .4s,visibility .6s}
+#kToast{overflow:hidden}
+#kToast button{position:relative}
+#kToast svg{position:absolute;inset:-6px;width:42px;height:42px;transform:rotate(-90deg);pointer-events:none}
+#kToast circle{fill:none;stroke:#ffd66b;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0}
+#kToast svg.run circle{animation:kRing 5s linear forwards}
+@keyframes kRing{to{stroke-dashoffset:100}}
+#kToast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+#kToast small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#kToast strong{display:block;font-size:16px}
+#kToast span{display:block;font-size:13px;opacity:.9}
+#kToast button{border:0;background:rgba(255,255,255,.18);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;flex-shrink:0;font-size:16px}
+@media (prefers-reduced-motion:reduce){#kToast,#kToast.gone{transition:none}}
+</style>
+<div id="kToast" role="status">
+  <div><small>⏳ Countdown</small><strong>Schools reopen in</strong><span>Monday, 4 January 2027</span></div>
+  <button type="button" aria-label="Close">×<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19" pathLength="100"/></svg></button>
+</div>
+<script>
+(() => {
+  const toast = document.getElementById('kToast');
+  const left = new Date('2027-01-04T00:00:00+03:00') - Date.now();
+  if (left <= 0) return toast.remove();
+  const days = Math.ceil(left / 86400000);
+  toast.querySelector('strong').textContent = `Schools reopen in ${days} ${days === 1 ? 'day' : 'days'}`;
+  let timer;
+  const stop = () => { clearTimeout(timer); };
+  const hide = () => {
+    stop();
+    if (!toast.classList.contains('show') || toast.dataset.leaving) return;
+    toast.dataset.leaving = '1';
+    const done = () => toast.remove();
+    if (!toast.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+    const { width, height } = toast.getBoundingClientRect();
+    [...toast.children].forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }));
+    const at = (w, h, scale, glow, opacity, offset) => ({ width: w + 'px', height: h + 'px', padding: '0px', borderRadius: '999px', opacity, offset,
+      transform: `translate(-50%,0) scale(${scale})`, boxShadow: `0 0 0 ${glow}px rgba(255,214,107,${glow ? 0 : .9})` });
+    toast.style.overflow = 'hidden';
+    toast.animate([
+      { width: width + 'px', height: height + 'px', offset: 0 },
+      at(height, height, 1, 0, 1, .45),
+      at(height, height, 1.15, 4, 1, .65),
+      at(height, height, 0, 26, 0, 1)
+    ], { duration: 900, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).onfinish = done;
+  };
+  const bar = toast.querySelector('svg');
+  const wait = () => {
+    stop();
+    bar.classList.remove('run'); void bar.getBoundingClientRect(); bar.classList.add('run');
+    timer = setTimeout(hide, 5000);
+  };
+  setTimeout(() => { toast.classList.add('show'); wait(); }, 900);
+  toast.onmouseenter = () => { stop(); bar.classList.remove('run'); };
+  toast.onmouseleave = wait;
+  toast.querySelector('button').onclick = hide;
+})();
+</script>
+</div>
+
+<style>
+.fab{right:18px;bottom:calc(146px + env(safe-area-inset-bottom,0px));gap:8px}
+.back-to-top-wrap{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+.fab:not(.open)>:not(.dock-toggle){display:none}
+.fab .dock-toggle{order:99;width:52px;height:52px;padding:0;font-size:22px}
+.fab.open>:not(.dock-toggle):not([hidden]){display:flex;align-items:center;gap:10px;padding:4px 8px 4px 16px;background:var(--surface);color:var(--text2);box-shadow:0 4px 14px rgba(0,0,0,.18);text-decoration:none}
+.fab>:not(.dock-toggle)::before{content:attr(data-none);display:none}
+.fab>:not(.dock-toggle)::after{content:"";width:40px;height:40px;border-radius:50%;background:var(--blue-dk) center/20px no-repeat;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.fab .wa::after{background-color:#128c4a}
+.fab :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fab .dock-toggle{font:400 30px/1 sans-serif;width:56px;height:56px}
+#langBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2012h18M12%203a9%209%200%201%200%200%2018%209%209%200%200%200%200-18c5%205%205%2013%200%2018-5-5-5-13%200-18%27/%3E%3C/svg%3E")}
+#installBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%204v11m-5-5%205%205%205-5M5%2020h14%27/%3E%3C/svg%3E")}
+#sizeBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2019%2010%205l6%2014M6%2014h8M19%205v6m-3-3h6%27/%3E%3C/svg%3E")}
+#shareBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2016V4m-5%205%205-5%205%205M5%2013v7h14v-7%27/%3E%3C/svg%3E")}
+#callBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%204h4l2%205-3%202c1%203%203%205%206%206l2-3%205%202v4c-9%201-17-7-16-16%27/%3E%3C/svg%3E")}
+#waBtn::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020l1.500-5A8%208%200%201%201%209%2018.500z%27/%3E%3C/svg%3E")}
+@media print{.fab{display:none}}
+</style>
+<script>
+(() => {
+  const dock = document.querySelector('.fab');
+  if (!dock) return;
+  const t = document.createElement('button');
+  t.type = 'button'; t.className = 'dock-toggle';
+  const set = open => {
+    dock.classList.toggle('open', open);
+    t.textContent = open ? '✕' : '+';
+    t.setAttribute('aria-expanded', open);
+    t.setAttribute('aria-label', open ? 'Close quick actions' : 'Open quick actions');
+  };
+  t.onclick = () => set(!dock.classList.contains('open'));
+  dock.addEventListener('click', e => { if (e.target.closest('#langBtn, #installBtn, #callBtn, #waBtn')) set(false); });
+  document.addEventListener('click', e => { if (!dock.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  dock.appendChild(t);
+  set(false);
+})();
+</script>
+<style>
+#scrollProgress,#scrollBar{display:none}
+.acct{position:relative}
+.acct summary{list-style:none;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--blue-dk);color:#fff;font-weight:800}
+.acct summary::-webkit-details-marker{display:none}
+.acct-pop{position:absolute;right:0;top:46px;z-index:50;width:220px;padding:12px;border-radius:var(--radius-md);background:var(--surface);color:var(--text2);box-shadow:0 10px 30px rgba(0,0,0,.2);display:grid;gap:10px;overflow-wrap:anywhere}
+.acct-pop .acct-logout{position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:100%!important;padding:9px!important;border:1.5px solid var(--blue)!important;border-radius:var(--radius-sm)!important;background:none!important;box-shadow:none!important;color:var(--blue)!important;font:700 14px inherit;font-family:inherit!important;cursor:pointer}
+</style>
+<script>
+(() => {
+  const bar = document.querySelector('.topbar-right');
+  if (!bar || !window.firebase) return;
+  const acct = document.createElement('details');
+  acct.className = 'acct';
+  acct.hidden = true;
+  acct.innerHTML = '<summary aria-label="Account"></summary><div class="acct-pop"><strong></strong></div>';
+  bar.insertBefore(acct, document.getElementById('burgerBtn'));
+  const pop = acct.querySelector('.acct-pop');
+
+  // Move the existing Logout button (keeps its own click handler) into the account menu
+  const adopt = () => {
+    const out = [...document.querySelectorAll('button, a')].find(el => /^\s*log ?out\s*$/i.test(el.textContent) && !pop.contains(el));
+    if (!out) return false;
+    out.classList.add('acct-logout');
+    pop.appendChild(out);
+    return true;
+  };
+  if (!adopt()) {
+    const watch = new MutationObserver(() => { if (adopt()) watch.disconnect(); });
+    watch.observe(document.body, { childList: true, subtree: true });
+  }
+
+  try {
+    firebase.auth().onAuthStateChanged(user => {
+      acct.hidden = !user;
+      document.querySelectorAll('.topbar-right > a.btn-primary, #mobileMenu a.btn-primary').forEach(a => a.style.display = user ? 'none' : '');
+      if (!user) return;
+      const name = user.displayName || user.email || 'Staff';
+      pop.querySelector('strong').textContent = name;
+      acct.querySelector('summary').textContent = name.charAt(0).toUpperCase();
+    });
+  } catch (e) { console.warn('Account menu unavailable', e); }
+
+  document.addEventListener('click', e => { if (!acct.contains(e.target)) acct.open = false; });
+})();
+</script>
+<style>
+#cmd{width:min(520px,92vw);margin:10vh auto auto;padding:0;border:0;border-radius:var(--radius-lg);background:var(--surface);color:var(--text2);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+#cmd{overflow:visible}
+#cmd::backdrop{background:rgba(10,30,50,.55);backdrop-filter:blur(4px)}
+#cmd .row{display:flex;gap:8px;padding:12px}
+#cmd input{flex:1;min-width:0;padding:12px;font:600 16px inherit;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:inherit}
+#cmd ul{list-style:none;margin:0;padding:0 8px 8px;max-height:50vh;overflow:auto}
+#cmd li button{width:100%;text-align:left;padding:11px 12px;border:0;border-radius:var(--radius-sm);background:none;color:inherit;font:600 14px inherit;cursor:pointer}
+#cmd li.on button{background:var(--blue-dk);color:#fff}
+#cmdMic{border:0;background:none;font-size:20px;cursor:pointer}
+#cmdBtn::after{background-image:none;content:"⌘"!important;color:#fff;display:grid;place-items:center;font-size:20px}
+</style>
+<style>
+#kNote{position:fixed;inset:auto;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);margin:0;border:0;z-index:2100;width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:14px;padding:14px 16px 14px 20px;border-radius:18px;color:#fff;background:linear-gradient(135deg,var(--brand-1),var(--brand-2),var(--brand-3));box-shadow:0 16px 40px rgba(0,0,0,.3);text-align:center;line-height:1.35}
+#kNote small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#kNote strong{display:block;font-size:16px}
+#kNote span{display:block;font-size:13px;opacity:.9}
+#kNote button{position:relative;border:0;background:rgba(255,255,255,.18);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;flex-shrink:0;font-size:16px}
+#kNote svg{position:absolute;inset:-6px;width:42px;height:42px;transform:rotate(-90deg);pointer-events:none}
+#kNote circle{fill:none;stroke:#ffd66b;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;}
+#kNote em{display:block;font-size:12px;font-style:normal;font-weight:800;margin-top:3px}
+#kNote .go{width:auto;border-radius:999px;padding:0 12px;font:800 12px inherit;background:#fff;color:var(--brand-1)}
+#kNote .go[hidden]{display:none}
+#kNote i{position:absolute;left:0;bottom:0;height:5px;width:0;background:#ffd66b;transition:width .1s linear}
+#kNote{overflow:hidden}
+</style>
+<script>
+// Universal toast: kNotify(title, detail, ms, { action, auto, onClose })
+window.kNotify = (title, detail = '', ms = 2500, { action, auto, onClose } = {}) => {
+  document.getElementById('kNote')?.remove();
+  const n = document.createElement('div');
+  n.id = 'kNote';
+  n.setAttribute('role', 'status');
+  n.innerHTML = '<div><small>🎤 Voice search</small><strong></strong><span></span><em></em></div><button type="button" class="go" hidden>Open now</button><button type="button" class="x" aria-label="Close">×<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19" pathLength="100"/></svg></button><i></i>';
+  const q = sel => n.querySelector(sel);
+  q('strong').textContent = title;
+  q('span').textContent = detail;
+  let left = ms, hold = false;
+  const stop = () => { clearInterval(tick); n.remove(); };
+  const go = () => { stop(); action(); };
+  if (action) { q('.go').hidden = false; q('.go').onclick = go; }
+  q('.x').onclick = () => { stop(); onClose?.(); };
+  n.onpointerenter = n.onfocusin = () => { hold = true; };
+  n.onpointerleave = n.onfocusout = () => { hold = false; };
+  const tick = setInterval(() => {
+    if (!n.isConnected) return clearInterval(tick);
+    if (!hold) left -= 100;
+    const done = Math.min(1, 1 - left / ms);
+    q('circle').style.strokeDashoffset = 100 * done;
+    q('i').style.width = 100 * done + '%';
+    q('em').textContent = auto ? (hold ? 'Paused' : `Opening in ${Math.max(0, Math.ceil(left / 1000))}s · ${Math.round(100 * done)}%`) : '';
+    if (left <= 0) auto ? go() : stop();
+  }, 100);
+  (document.querySelector('dialog[open]') || document.body).appendChild(n);
+};
+</script>
+<dialog id="cmd" aria-label="Command centre">
+  <div class="row"><input id="cmdIn" placeholder="Search, or type a score like 34/50" autocomplete="off"><button type="button" id="cmdMic" aria-label="Speak">🎤</button></div>
+  <ul id="cmdList"></ul>
+</dialog>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), box = $('cmd'), input = $('cmdIn'), list = $('cmdList'), mic = $('cmdMic');
+  let items = [], shown = [], at = 0, used = {};
+  try { used = JSON.parse(localStorage.getItem('cmdUsed')) || {}; } catch (e) {}
+
+  const collect = () => {
+    const seen = new Map();
+    document.querySelectorAll('a[href], #themeToggle, #langBtn, #sizeBtn, #shareBtn, .acct-logout').forEach(el => {
+      const name = el.id === 'themeToggle' ? 'Toggle dark mode' : el.textContent.replace(/\s+/g, ' ').trim();
+      if (name && !el.hidden && !seen.has(name)) seen.set(name, { name, url: el.tagName === 'A' ? el.href : '', run: () => {
+        if (el.tagName !== 'A' || el.getAttribute('href').startsWith('#')) { el.click(); return true; }
+        const w = window.open(el.href, '_blank');
+        if (w) w.opener = null;
+        return !!w;
+      } });
+    });
+    return [...seen.values()];
+  };
+  const match = (name, q) => { let i = 0; for (const c of name.toLowerCase()) if (c === q[i]) i++; return i === q.length; };
+  const mark = () => [...list.children].forEach((li, i) => { li.className = i === at ? 'on' : ''; if (i === at) li.scrollIntoView({ block: 'nearest' }); });
+  const run = item => {
+    used[item.name] = (used[item.name] || 0) + 1;
+    try { localStorage.setItem('cmdUsed', JSON.stringify(used)); } catch (e) {}
+    box.close();
+    return item.run();
+  };
+  const draw = () => {
+    const q = input.value.toLowerCase().replace(/\s/g, '');
+    const score = q.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+    shown = score && +score[2] > 0
+      ? [{ name: `${input.value} = ${(100 * score[1] / score[2]).toFixed(1)}%`, run: () => {} }]
+      : items.filter(x => match(x.name, q)).sort((a, b) => (used[b.name] || 0) - (used[a.name] || 0));
+    at = 0;
+    list.replaceChildren(...shown.map(item => {
+      const li = document.createElement('li'), b = Object.assign(document.createElement('button'), { type: 'button', textContent: item.name });
+      b.onclick = () => run(item);
+      li.appendChild(b);
+      return li;
+    }));
+    mark();
+  };
+  window.kCommands = collect;
+  const open = () => { if (box.open) return; items = collect(); input.value = ''; draw(); box.showModal(); input.focus(); if (!mic.hidden && mic.onclick) mic.onclick(); };
+
+  input.oninput = draw;
+  input.onkeydown = e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : shown.length - 1)) % (shown.length || 1); mark(); }
+    if (e.key === 'Enter' && shown[at]) { e.preventDefault(); run(shown[at]); }
+  };
+  box.onclick = e => { if (e.target === box) box.close(); };
+  addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); } });
+
+  let heard_, quiet;
+  box.addEventListener('close', () => { quiet = true; if (box.contains(document.getElementById('kNote'))) document.getElementById('kNote').remove(); heard_?.abort(); });
+  input.addEventListener('input', () => { quiet = true; document.getElementById('kNote')?.remove(); heard_?.abort(); });
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Speech) mic.hidden = true;
+  else mic.onclick = () => {
+    heard_?.abort();
+    quiet = false;
+    const r = heard_ = new Speech();
+    r.lang = 'en-KE';
+    r.onresult = e => {
+      const heard = e.results[0][0].transcript.replace(/[.?]$/, '').trim();
+      input.value = heard.replace(/^(please )?(open|go to|show)\s+/i, '');
+      draw();
+      const q = input.value.toLowerCase();
+      if (/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(q)) return window.kNotify(shown[0].name);
+      const has = x => x.name.toLowerCase().includes(q);
+      const item = items.find(x => x.name.toLowerCase() === q) || shown.find(has);
+      if (!q || !item) return window.kNotify('No match for “' + heard + '”', 'Pick from the list or try again');
+      if (/log ?out/i.test(item.name)) return window.kNotify('Tap Logout to confirm');
+      quiet = true;
+      window.kNotify('Opening ' + item.name, 'Hover to pause, × to cancel', 5000, { auto: true, action: () => {
+        if (!run(item) && item.url) location.assign(item.url);
+      } });
+    };
+    r.onend = () => { if (heard_ !== r) return; mic.textContent = '🎤'; if (box.open) input.focus(); if (box.open && !quiet) mic.onclick(); };
+    r.onerror = e => { if (/not-allowed|audio-capture|network/.test(e.error)) { quiet = true; window.kNotify('Microphone unavailable', 'Type instead'); } };
+    mic.textContent = '🔴'; input.focus();
+    r.start();
+  };
+
+  // Visible entry point, so nobody needs to know the shortcut
+  const bell = document.getElementById('notifBtn');
+  if (bell) bell.before(Object.assign(document.createElement('button'), {
+    type: 'button', className: 'icon-btn', textContent: '🔍', title: 'Search or speak (Ctrl+K)', ariaLabel: 'Search or speak',
+    onclick: e => { e.stopPropagation(); open(); }
+  }));
+  const dock = document.querySelector('.fab');
+  if (dock) dock.appendChild(Object.assign(document.createElement('button'), { type: 'button', id: 'cmdBtn', textContent: 'Search', onclick: e => { e.stopPropagation(); dock.querySelector('.dock-toggle').click(); open(); } }));
+})();
+</script>
+<script>
+// What Hey Assistant knows. Public information only: this file can be read by anyone.
+window.SCHOOL_FACTS = [
+  [/deputy/, 'The deputy headteacher is Mr Ambrose Ouma.'],
+  [/senior teacher/, 'The senior teacher is Mr Fredrick Ghana.'],
+  [/head ?teacher|principal/, 'The headteacher is Mr Aggrey Ajwang.'],
+  [/(who|head).*exam/, 'The head of examinations is Mr Jerry Wycliff Owuor.'],
+  [/(who|head).*(ict|computer)/, 'The head of ICT is Mr Wycliff Owino.'],
+  [/where.*(school|you|located)|location/, 'Kanyadet Primary and Junior School is in Akala, Gem, Siaya County.'],
+  [/when.*(start|found|established)|history|how old/, 'Kanyadet was founded in 1970.'],
+  [/what grades|which grades|levels|classes/, 'The school covers pre-primary, lower primary, upper primary and junior school up to Grade 9.'],
+  [/(parent|link).*(child|how)|how.*parent/, 'Parents sign in to the parent portal, then enter their child\u2019s name and UPI number.'],
+  [/(how|help).*(sign ?in|log ?in)/, 'Sign in with the account the school office set up for you.'],
+  [/library|borrow|book loan/, 'In the library system, learners borrow books for 14 days and teachers for 30 days.'],
+  [/(what is|about).*(learner|student) portal/, 'The learner portal looks up a learner by grade and shows their progress card.'],
+  [/(cbc|grading|performance level)|what (is|does) (ee|me|ae|be)/, 'CBC levels are exceeding, meeting, approaching and below expectations.'],
+  [/what can you (do|answer)|help me/, 'I can open school pages, give the time and reopening date, work out percentages, and answer questions about the school.']
+];
+</script>
+<script>
+// Voice assistant: opt-in, no wake phrase, spoken replies
+(() => {
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const bell = document.getElementById('notifBtn'), box = document.getElementById('cmd');
+  if (!Speech || !bell || !box) return;
+  let on = false, rec, talking = false;
+  const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'icon-btn' });
+  bell.before(btn);
+  const paint = () => {
+    btn.textContent = on ? '🔴' : '🎙️';
+    btn.title = btn.ariaLabel = on ? 'Voice assistant is listening. Tap to turn off' : 'Turn on voice assistant';
+    btn.setAttribute('aria-pressed', on);
+  };
+  const stop = () => { const r = rec; rec = null; r?.abort(); };
+  const listen = () => {
+    if (!on || rec || talking || box.open || document.hidden) return;
+    const r = rec = new Speech();
+    r.lang = 'en-KE';
+    r.continuous = true;
+    r.onresult = e => {
+      for (let k = e.resultIndex; k < e.results.length; k++) if (e.results[k].isFinal) hear(e.results[k][0].transcript);
+    };
+    r.onerror = e => { if (/not-allowed|audio-capture/.test(e.error)) { set(false); window.kNotify('Microphone unavailable', 'Allow the microphone and try again'); } };
+    r.onend = () => { if (rec === r) { rec = null; setTimeout(listen, 150); } };
+    r.start();
+  };
+  const say = (text, detail = '') => {
+    window.kNotify(text, detail, 4000);
+    if (!window.speechSynthesis) return;
+    talking = true; stop();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-GB';
+    let finished = false;
+    const done = () => { if (finished) return; finished = true; talking = false; listen(); };
+    u.onend = u.onerror = done;
+    setTimeout(done, 1500 + text.length * 90);
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  };
+  // General knowledge from Wikipedia. School and personal questions are never sent out.
+  const lookUp = async q => {
+    const google = () => window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank') || location.assign('https://www.google.com/search?q=' + encodeURIComponent(q));
+    const unknown = () => { say('I do not know that yet', 'I heard: ' + q); window.kNotify('I do not know that yet', q, 8000, { action: google }); };
+    if (/\b(our|my|kanyadet|teacher|learner|pupil|student|parent)\b/.test(q)) return unknown();
+    const topic = q.replace(/^(please )?(can you )?(tell me about|who|what|when|where|why|how)\s*(is|are|was|were|does|do|did)?\s*(a |an |the )?/, '').trim() || q;
+    window.kNotify('Looking it up…', topic, 8000);
+    try {
+      const url = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=2&gsrsearch=' + encodeURIComponent(topic);
+      const data = await (await fetch(url, { signal: AbortSignal.timeout(7000) })).json();
+      const page = Object.values(data.query?.pages || {})[0];
+      if (!page?.extract) return unknown();
+      if (on) say(page.extract, 'From Wikipedia: ' + page.title);
+    } catch (e) { unknown(); }
+  };
+  const act = q => {
+    const asked = /^(please |can you )*(open|go to|show|take me)\b/.test(q);
+    if (/(stop listening|go to sleep|turn off)/.test(q)) { set(false); return say('Goodbye'); }
+    if (/\btime\b/.test(q) && !/table/.test(q)) return say('It is ' + new Date().toLocaleTimeString('en-KE', { hour: 'numeric', minute: '2-digit' }));
+    if (/(date|what day)/.test(q) && !/term/.test(q)) return say('Today is ' + new Date().toLocaleDateString('en-KE', { weekday: 'long', day: 'numeric', month: 'long' }));
+    if (/reopen|school open/.test(q)) {
+      const days = Math.ceil((new Date(2027, 0, 4) - Date.now()) / 86400000);
+      return say(days > 0 ? `Schools reopen in ${days} ${days === 1 ? 'day' : 'days'}` : 'Schools reopened on 4 January 2027');
+    }
+    const sum = q.match(/(\d+(?:\.\d+)?)\s*(?:\/|out of|over)\s*(\d+(?:\.\d+)?)/);
+    if (sum && +sum[2] > 0) return say(`That is ${(100 * sum[1] / sum[2]).toFixed(1)} percent`);
+    if (/scroll down|go down/.test(q)) return scrollBy({ top: innerHeight * 0.8, behavior: 'smooth' });
+    if (/scroll up|go up/.test(q)) return scrollBy({ top: -innerHeight * 0.8, behavior: 'smooth' });
+    if (/\btop\b/.test(q)) return scrollTo({ top: 0, behavior: 'smooth' });
+    if (/dark|light mode/.test(q)) { document.getElementById('themeToggle')?.click(); return say('Theme changed'); }
+    if (/kiswahili|english|language/.test(q)) { document.getElementById('langBtn')?.click(); return say('Language changed'); }
+    if (/text size|bigger|larger/.test(q)) { document.getElementById('sizeBtn')?.click(); return say('Text size changed'); }
+    const known = !/^(please )?(open|go to|take me)/.test(q) && (window.SCHOOL_FACTS || []).find(f => f[0].test(q));
+    if (known) return say(known[1]);
+    const name = q.replace(/^(please |can you )*(open|go to|show( me)?|take me to)\s+/, '').replace(/^the /, '').trim();
+    const items = window.kCommands().filter(x => !/log ?out/i.test(x.name));
+    const item = items.find(x => x.name.toLowerCase() === name) || (asked && name.length > 2 && items.find(x => x.name.toLowerCase().includes(name)));
+    if (!item) return !asked && /^(who|what|when|where|why|how|which|can|could|is|are|do|does|tell)\b/.test(q) ? lookUp(q) : window.kNotify('I heard: ' + q, 'Try “open Results” or “who is the headteacher”');
+    say('Opening ' + item.name);
+    setTimeout(() => { if (!item.run() && item.url) location.assign(item.url); }, 1500);
+  };
+  const hear = raw => {
+    const text = raw.toLowerCase().replace(/[.,?!]/g, '').trim();
+    const q = text.replace(/^(hey|hi|okay|ok) assist\w*\s*/, '');
+    if (!q) return;
+    // Always answer questions and requests; skip other long talk
+    const question = /^(who|what|when|where|why|how|which|can|could|is|are|do|does|tell|please|open|go|show|take)\b/.test(q);
+    if (!question && q.split(/\s+/).length > 9) return;
+    act(q);
+  };
+  const set = value => {
+    on = value;
+    try { localStorage.setItem('heyAssistant', on ? '1' : ''); } catch (e) {}
+    paint();
+    on ? listen() : stop();
+  };
+  btn.onclick = () => { set(!on); if (on) say('I am listening. Just speak'); };
+  new MutationObserver(() => box.open ? stop() : setTimeout(listen, 500)).observe(box, { attributes: true, attributeFilter: ['open'] });
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : listen());
+  // The search box must take the microphone before its own listener starts
+  const show = box.showModal.bind(box);
+  box.showModal = () => { stop(); show(); };
+  try { on = localStorage.getItem('heyAssistant') === '1'; } catch (e) {}
+  paint();
+  listen();
+})();
+</script>
+</body>
+</html>

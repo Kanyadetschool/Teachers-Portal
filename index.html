@@ -2107,5 +2107,147 @@ window.SCHOOL_FACTS = [
   listen();
 })();
 </script>
+<!-- KX redesign layer: delete from here to "/KX" to undo -->
+<style>
+main h1,main h2{text-wrap:balance}
+main h1{font-size:clamp(2.3rem,5.4vw,4.2rem);line-height:1.02}
+main h1 span{color:inherit}
+main .eyebrow-label{display:none}
+#features .feature-card,#levels .feature-card{box-shadow:none;border-width:0 0 0 4px;border-color:var(--blue)}
+#kxToday{padding:20px 0}
+.kx-box{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-xl);padding:22px;color:var(--text2)}
+.kx-box h2{font-size:1.7rem;color:var(--text);margin:0 0 4px}
+.kx-roles,.kx-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.kx-roles button,.kx-links a,.kx-more{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface2);color:var(--text);font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.kx-roles button[aria-pressed=true]{background:var(--blue-dk);border-color:var(--blue-dk);color:#fff}
+.kx-closed>.wrap>:not(.section-head){display:none}
+.kx-closed{padding-top:16px!important;padding-bottom:16px!important}
+body.kx-in .hero .lede,body.kx-in .hero .chip-row,body.kx-in .hero .wave-panel{display:none}
+#kxTabs{display:none}
+@media(max-width:640px){
+ #kxTabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;z-index:60;background:var(--surface);border-top:1px solid var(--border-strong);padding-bottom:env(safe-area-inset-bottom)}
+ #kxTabs a{min-height:56px;display:grid;place-content:center;font-weight:700;font-size:12px;color:var(--text);text-decoration:none}
+ body{padding-bottom:64px}.fab{margin-bottom:64px}
+}
+/* step 2: leaner hero and phone header */
+.hero .chip-row,.hero-ctas a[href="#features"]{display:none}
+@media(max-width:640px){
+ .topbar .brand-text .b-role{display:none}
+ .hero{padding-top:24px!important;padding-bottom:12px!important}
+ .hero .wave-panel{display:none}
+ .hero-ctas{display:grid;grid-template-columns:1fr 1fr}
+ .hero-ctas a{justify-content:center;text-align:center}
+ .hero-ctas a.btn-primary{grid-column:1/-1}
+}
+@media print{#kxToday,#kxTabs{display:none}}
+</style>
+<nav id="kxTabs" aria-label="Quick navigation"><a href="#top">Home</a><a href="#kxToday">Today</a><a href="#term-dates">Dates</a><a href="#contact">Contact</a></nav>
+<script>
+(()=>{
+const hero=document.querySelector('.hero'); if(!hero) return;
+const admin='https://kanyadet-school-admin.web.app/';
+const roles={
+ Teacher:[['Open teacher portal',admin+'teachers.html'],['Sample timetable','#try-it'],['Key dates','#term-dates']],
+ Parent:[['Open parent portal','parents-portal.html'],['How to get access','#parents'],['Contact the office','#contact']],
+ Learner:[['Open learner portal',admin+'Report-Cards/Individual-student-portal.html'],['Our classes','#levels'],['Downloads','#downloads']]
+};
+const box=document.createElement('section'); box.id='kxToday';
+box.innerHTML='<div class="wrap"><div class="kx-box"><h2></h2><p></p><div class="kx-roles" role="group" aria-label="I am a">'+Object.keys(roles).map(r=>`<button type="button">${r}</button>`).join('')+'</div><div class="kx-links"></div></div></div>';
+hero.after(box);
+const cd=document.getElementById('countdown'); if(cd) box.after(cd);
+const q=s=>box.querySelector(s);
+let name='';
+const head=()=>{q('h2').textContent=name?`Welcome, ${name}`:'Today at Kanyadet';
+ q('p').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Nairobi'});};
+const pick=r=>{if(!roles[r])r='Teacher';
+ box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===r));
+ q('.kx-links').innerHTML=roles[r].map(([t,h])=>`<a href="${h}">${t}</a>`).join('');
+ try{localStorage.setItem('kxRole',r)}catch(e){}};
+box.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.textContent));
+let saved;try{saved=localStorage.getItem('kxRole')}catch(e){}
+head();pick(saved);
+['features','try-it','how','parents'].forEach(id=>{
+ const s=document.getElementById(id), h=s?.querySelector('.section-head'); if(!h)return;
+ const b=document.createElement('button'); b.type='button'; b.className='kx-more';
+ const set=open=>{s.classList.toggle('kx-closed',!open);b.textContent=open?'Show less':'Show details';b.setAttribute('aria-expanded',open)};
+ b.onclick=()=>set(s.classList.contains('kx-closed'));
+ h.append(b); set(location.hash==='#'+id);
+ addEventListener('hashchange',()=>{if(location.hash==='#'+id){set(true);s.scrollIntoView()}});
+ document.addEventListener('click',e=>{if(e.target.closest(`a[href="#${id}"]`))set(true)},true);
+});
+// offline notice
+q('.kx-box').insertAdjacentHTML('beforeend','<p id="kxNet" role="status"></p>');
+const net=()=>q('#kxNet').textContent=navigator.onLine?'':'You are offline. Some information may be out of date.';
+addEventListener('online',net);addEventListener('offline',net);net();
+try{firebase.auth().onAuthStateChanged(u=>{document.body.classList.toggle('kx-in',!!u);name=u?(u.displayName||'').split(' ')[0]:'';head();});}catch(e){}
+})();
+</script>
+<!-- /KX -->
+<!-- KX nav toast: reuses the #kToast styles -->
+<script>
+(()=>{
+let timer,t;
+const close=()=>{clearTimeout(timer);t?.remove();};
+document.addEventListener('click',e=>{
+ const a=e.target.closest('.nav-links a[href], #mobileMenu a[href], #kxTabs a[href]');
+ if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.hasAttribute('download'))return;
+ const h=a.getAttribute('href');
+ if(h==='#'||h.startsWith('javascript:'))return;
+ e.preventDefault();close();
+ document.getElementById('kToast')?.remove();
+ t=document.createElement('div');t.id='kToast';t.setAttribute('role','status');
+ t.innerHTML='<div><small>⏳ Please wait</small><strong>Opening</strong><span></span></div><button type="button" aria-label="Cancel">×<svg class="run" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19" pathLength="100" style="animation-duration:.8s"/></svg></button>';
+ t.querySelector('span').textContent=a.textContent.trim()||'Page';
+ t.querySelector('button').onclick=close;
+ document.body.append(t);t.offsetWidth;t.classList.add('show');
+ timer=setTimeout(()=>{close();
+  if(a.target==='_blank')window.open(a.href,'_blank','noopener');
+  else if(h[0]==='#'&&location.hash===h)document.querySelector(h)?.scrollIntoView();
+  else location.assign(a.href);
+ },800);
+});
+addEventListener('pageshow',close);
+})();
+</script>
+<!-- /KX nav toast -->
+<!-- KX nav preview -->
+<style>
+#kxPeek{position:fixed;z-index:1500;width:360px;background:var(--surface);border:1px solid var(--border-strong);border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.25);pointer-events:none}
+#kxPeek .f{height:225px;overflow:hidden;background:var(--surface2)}
+#kxPeek iframe{width:1280px;height:800px;border:0;transform:scale(.28125);transform-origin:0 0}
+#kxPeek p{margin:0;padding:8px 12px;font-size:12px;font-weight:700;color:var(--text)}
+</style>
+<script>
+(()=>{
+if(!matchMedia('(hover:hover) and (min-width:1200px)').matches)return;
+let timer,box,cur;
+const close=()=>{clearTimeout(timer);box?.remove();box=cur=null;};
+const open=a=>{
+ box=document.createElement('div');box.id='kxPeek';
+ box.innerHTML='<div class="f"><iframe tabindex="-1" sandbox="allow-scripts allow-same-origin" title="Page preview"></iframe></div><p></p>';
+ box.querySelector('p').textContent=(a.textContent.trim()||'Page')+' · loading preview…';
+ const f=box.querySelector('iframe');
+ f.onload=()=>{if(box)box.querySelector('p').textContent=a.textContent.trim()||'Page';};
+ f.src=a.href;
+ const r=a.getBoundingClientRect();
+ box.style.top=r.bottom+10+'px';
+ box.style.left=Math.max(8,Math.min(r.left+r.width/2-180,innerWidth-370))+'px';
+ document.body.append(box);
+};
+const enter=e=>{
+ const a=e.target.closest?.('.nav-links a[href]');
+ if(!a||a===cur)return;
+ const h=a.getAttribute('href');
+ if(h.startsWith('#')||!(a.host===location.host||a.hostname.startsWith('kanyadet-school-')))return;
+ close();cur=a;timer=setTimeout(()=>open(a),400);
+};
+const leave=e=>{if(cur&&!cur.contains(e.relatedTarget))close();};
+document.addEventListener('mouseover',enter);document.addEventListener('mouseout',leave);
+document.addEventListener('focusin',enter);document.addEventListener('focusout',leave);
+document.addEventListener('click',close,true);addEventListener('scroll',close,{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+})();
+</script>
+<!-- /KX nav preview -->
 </body>
 </html>
