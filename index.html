@@ -715,7 +715,7 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
   <section id="countdown" style="padding:40px 0">
     <div class="wrap">
       <div class="kcd">
-        <div><span class="kcd-tag">⏳ Countdown</span><h2 id="kcdTitle">Schools reopen in</h2><p>Monday, 4 January 2027</p></div>
+        <div><span class="kcd-tag">⏳ Countdown</span><h2 id="kcdTitle">Schools reopen in</h2><p id="kcdDate">Monday, 4 January 2027</p><p id="kcdExam"></p></div>
         <div class="kcd-grid" id="kcdGrid" role="timer">
           <div><b data-u="d">--</b><span>Days</span></div><div><b data-u="h">--</b><span>Hours</span></div>
           <div><b data-u="m">--</b><span>Minutes</span></div><div><b data-u="s">--</b><span>Seconds</span></div>
@@ -725,20 +725,35 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
   </section>
   <script>
   (() => {
-    const target = new Date('2027-01-04T00:00:00+03:00').getTime();
-    const cells = document.querySelectorAll('#kcdGrid b');
-    let timer;
+    /* Ministry of Education 2027 calendar (primary and junior). The school calendar in Firebase overrides any entry with the same title. */
+    const day = iso => new Date(iso + 'T00:00:00');
+    window.KCAL = [
+      ['2027-01-04','opening','Term 1 opens'], ['2027-02-19','closing','Term 1 half-term begins','19–28 February'],
+      ['2027-03-01','opening','Term 1 resumes'], ['2027-04-09','closing','Term 1 closes'],
+      ['2027-05-03','opening','Term 2 opens'], ['2027-06-09','closing','Term 2 half-term begins','9–20 June'],
+      ['2027-06-21','opening','Term 2 resumes'], ['2027-07-30','closing','Term 2 closes'],
+      ['2027-08-30','opening','Term 3 opens'], ['2027-11-01','exam','KPSEA and KJSEA assessments','1–5 November'],
+      ['2027-11-05','closing','Term 3 closes']
+    ].map(([d, type, title, notes = '']) => ({ date: day(d), type, title, notes }));
+    let events = window.KCAL;
+    const $ = id => document.getElementById(id);
+    const long = d => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     function tick(){
-      const left = Math.max(0, target - Date.now()), t = Math.floor(left / 1000);
+      const now = Date.now(), today = new Date().setHours(0, 0, 0, 0);
+      const next = events.find(e => (e.type === 'opening' || e.type === 'closing') && e.date > now);
+      const exam = events.find(e => e.type === 'exam' && e.date >= today);
+      $('kcdExam').textContent = exam ? `${exam.title}: ${Math.round((exam.date - today) / 86400000)} days to go` : '';
+      $('kcdGrid').hidden = !next;
+      $('kcdTitle').textContent = next ? `${next.title} in` : 'Next term dates coming soon';
+      $('kcdDate').textContent = next ? long(next.date) : '';
+      if (!next) return;
+      const t = Math.floor((next.date - now) / 1000);
       const v = { d: Math.floor(t / 86400), h: Math.floor(t / 3600) % 24, m: Math.floor(t / 60) % 60, s: t % 60 };
       cells.forEach(c => c.textContent = String(v[c.dataset.u]).padStart(2, '0'));
-      if (!left) {
-        clearInterval(timer);
-        document.getElementById('kcdTitle').textContent = 'Schools have reopened. Welcome back!';
-        document.getElementById('kcdGrid').hidden = true;
-      }
     }
-    timer = setInterval(tick, 1000);
+    const cells = document.querySelectorAll('#kcdGrid b');
+    window.kcdSet = list => { events = list; tick(); };
+    setInterval(tick, 1000);
     tick();
   })();
   </script>
@@ -817,6 +832,9 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
         <div class="countdown-num" id="countdownNum">—<sup>days</sup></div>
       </div>
       <div class="term-timeline" id="termTimeline"></div>
+      <h3 style="margin:28px 0 10px">SBA, exam and term date news</h3>
+      <p class="t-sub" style="margin-bottom:10px">Headlines from the web, not official circulars. Confirm on the <a href="https://www.knec.ac.ke/" target="_blank" rel="noopener">KNEC website</a> before acting.</p>
+      <div class="term-timeline" id="circList"><div class="term-item"><span class="term-body"><span class="t-sub">Loading the latest news…</span></span></div></div>
     </div>
   </section>
 
@@ -1319,22 +1337,26 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
   });
 
   /* Term calendar + countdown — starts with sample dates, replaced live by Firebase below */
-  const fallbackTermDates = [];
+  const fallbackTermDates = window.KCAL || [];
   const termTimelineEl = document.getElementById('termTimeline');
   const countdownEventEl = document.getElementById('countdownEvent');
   const countdownNumEl = document.getElementById('countdownNum');
   const calSourceEl = document.getElementById('calSource');
   const dateFmt = { month: 'short', day: 'numeric' };
-  const CAL_TYPE_PILL = { exam: 'purple', holiday: 'teal', meeting: 'blue', deadline: 'red', event: 'orange' };
-  const CAL_TYPE_LABEL = { exam: 'Exam', holiday: 'Holiday', meeting: 'Meeting', deadline: 'Deadline', event: 'Event' };
+  const CAL_TYPE_PILL = { opening: 'teal', closing: 'red', sba: 'gold', exam: 'purple', holiday: 'teal', meeting: 'blue', deadline: 'red', event: 'orange' };
+  const CAL_TYPE_LABEL = { opening: 'Opening', closing: 'Closing', sba: 'SBA', exam: 'Exam', holiday: 'Holiday', meeting: 'Meeting', deadline: 'Deadline', event: 'Event' };
 
   function renderTermCalendar(events, opts){
     opts = opts || {};
+    const key = e => e.title.trim().toLowerCase();
+    const own = new Set(events.map(key));
+    events = [...(window.KCAL || []).filter(e => !own.has(key(e))), ...events].sort((a, b) => a.date - b.date);
+    window.kcdSet?.(events);
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const upcoming = events.filter(ev => ev.date >= today).slice(0, 6);
 
     if (calSourceEl){
-      calSourceEl.textContent = opts.live ? 'Synced with the school calendar' : 'Connecting to the school calendar…';
+      calSourceEl.textContent = opts.live ? 'Synced with the school calendar' : 'Official 2027 dates — connecting to the school calendar…';
       calSourceEl.classList.toggle('live', !!opts.live);
     }
 
@@ -1416,7 +1438,7 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
       const [
         { initializeApp, getApps },
         { getDatabase, ref, onValue },
-        { getFirestore, collection, getDocs },
+        { getFirestore, collection, getDocs, doc, getDoc, query, where, limit },
         { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup },
         configModule
       ] = await Promise.all([
@@ -1582,7 +1604,28 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
         paint(stats.length - 1);
       }
 
+      /* Own staff record for the account menu: users/{uid}, else match by email */
+      async function loadProfile(user){
+        let data = null;
+        try {
+          const own = await getDoc(doc(fst, 'users', user.uid));
+          data = own.exists() ? own.data() : null;
+        } catch (err) { console.warn('Profile by uid unavailable', err); }
+        if (!data && user.email) {
+          try {
+            const hit = await getDocs(query(collection(fst, 'users'), where('email', '==', user.email), limit(1)));
+            data = hit.empty ? null : hit.docs[0].data();
+          } catch (err) { console.warn('Profile by email unavailable', err); }
+        }
+        if (auth.currentUser?.uid !== user.uid) return;
+        window.kStaff = { email: user.email, data };
+        document.dispatchEvent(new Event('kstaff'));
+      }
+
       onAuthStateChanged(auth, (user) => {
+        window.kStaff = null;
+        document.dispatchEvent(new Event('kstaff'));
+        if (user) loadProfile(user);
         if (user) fetchProgress();
       });
 
@@ -1788,6 +1831,19 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
 .acct summary::-webkit-details-marker{display:none}
 .acct-pop{position:absolute;right:0;top:46px;z-index:50;width:220px;padding:12px;border-radius:var(--radius-md);background:var(--surface);color:var(--text2);box-shadow:0 10px 30px rgba(0,0,0,.2);display:grid;gap:10px;overflow-wrap:anywhere}
 .acct-pop .acct-logout{position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:100%!important;padding:9px!important;border:1.5px solid var(--blue)!important;border-radius:var(--radius-sm)!important;background:none!important;box-shadow:none!important;color:var(--blue)!important;font:700 14px inherit;font-family:inherit!important;cursor:pointer}
+.acct summary{overflow:hidden}
+.acct summary img,.acct-pic img{width:100%;height:100%;object-fit:cover}
+.acct-pop{width:min(290px,86vw)!important;max-height:75vh;overflow:auto;text-align:left}
+.acct-head{display:flex;gap:10px;align-items:center;min-width:0}
+.acct-head>div{min-width:0;overflow-wrap:anywhere}
+.acct-head strong{display:block;color:var(--text)}
+.acct-pic{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--blue-dk);color:#fff;font-weight:800}
+.acct-role{justify-self:start;padding:2px 10px;border:1px solid var(--border-strong);border-radius:999px;font-size:12px;font-weight:700}
+.acct-info{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0;font-size:12px}
+.acct-info dt{font-weight:700}
+.acct-info dd{overflow-wrap:anywhere}
+.acct-links{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.acct-links>*{padding:8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:inherit;font:600 12px inherit;text-align:center;text-decoration:none;cursor:pointer}
 </style>
 <script>
 (() => {
@@ -1796,7 +1852,12 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
   const acct = document.createElement('details');
   acct.className = 'acct';
   acct.hidden = true;
-  acct.innerHTML = '<summary aria-label="Account"></summary><div class="acct-pop"><strong></strong></div>';
+  acct.innerHTML = '<summary aria-label="Account"></summary><div class="acct-pop">'
+    + '<div class="acct-head"><span class="acct-pic"></span><div><strong></strong><small class="acct-mail"></small></div></div>'
+    + '<span class="acct-role" hidden></span><dl class="acct-info"></dl>'
+    + '<div class="acct-links"><a href="https://kanyadet-school-admin.web.app/teachers.html">Teachers portal</a>'
+    + '<a href="https://kanyadet-school-admin.web.app/Results-portal.html">Results portal</a>'
+    + '<button type="button" data-act="copy">Copy email</button><button type="button" data-act="theme">Switch theme</button></div></div>';
   bar.insertBefore(acct, document.getElementById('burgerBtn'));
   const pop = acct.querySelector('.acct-pop');
 
@@ -1813,14 +1874,62 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
     watch.observe(document.body, { childList: true, subtree: true });
   }
 
+  const $p = sel => pop.querySelector(sel);
+  let current = null;
+
+  const avatar = (el, user, name) => {
+    const letters = name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+    el.textContent = letters;
+    if (!user.photoURL) return;
+    const img = new Image();
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => el.replaceChildren(img);
+    img.src = user.photoURL;
+  };
+
+  const details = () => {
+    const rec = current && window.kStaff?.email === current.email ? window.kStaff.data || {} : {};
+    const text = v => Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? Object.keys(v).join(', ') : v || '';
+    const role = text(rec.role || rec.userType);
+    $p('.acct-role').textContent = role;
+    $p('.acct-role').hidden = !role;
+    const last = current?.metadata?.lastSignInTime;
+    const rows = [
+      ['Classes', text(rec.assignedGrades || rec.grades || rec.classes)],
+      ['Subjects', text(rec.assignedSubjects || rec.subjects)],
+      ['Phone', text(rec.phone || rec.phoneNumber)],
+      ['Last sign-in', last ? new Date(last).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '']
+    ];
+    $p('.acct-info').replaceChildren(...rows.filter(r => r[1]).flatMap(([k, v]) =>
+      [['dt', k], ['dd', v]].map(([tag, t]) => Object.assign(document.createElement(tag), { textContent: t }))));
+  };
+  document.addEventListener('kstaff', details);
+
+  pop.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    if (btn.dataset.act === 'theme') return document.getElementById('themeToggle')?.click();
+    try {
+      await navigator.clipboard.writeText(current?.email || '');
+      btn.textContent = 'Email copied';
+    } catch (err) { btn.textContent = 'Copy failed'; }
+    setTimeout(() => { btn.textContent = 'Copy email'; }, 1500);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') acct.open = false; });
+
   try {
     firebase.auth().onAuthStateChanged(user => {
+      current = user;
       acct.hidden = !user;
       document.querySelectorAll('.topbar-right > a.btn-primary, #mobileMenu a.btn-primary').forEach(a => a.style.display = user ? 'none' : '');
       if (!user) return;
       const name = user.displayName || user.email || 'Staff';
       pop.querySelector('strong').textContent = name;
-      acct.querySelector('summary').textContent = name.charAt(0).toUpperCase();
+      $p('.acct-mail').textContent = user.email || '';
+      avatar(acct.querySelector('summary'), user, name);
+      avatar($p('.acct-pic'), user, name);
+      details();
     });
   } catch (e) { console.warn('Account menu unavailable', e); }
 
@@ -2249,5 +2358,46 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 })();
 </script>
 <!-- /KX nav preview -->
+<script>
+/* Live headlines: Google News RSS, read through rss2json (no key, no database). Cached so a failed fetch keeps the last list. */
+(() => {
+  const box = document.getElementById('circList');
+  if (!box) return;
+  const KEY = 'kNews';
+  const queries = ['KNEC SBA assessment circular', 'KNEC KPSEA KJSEA', 'Kenya schools opening closing dates Ministry of Education'];
+  const note = text => `<div class="term-item"><span class="term-body"><span class="t-sub">${text}</span></span></div>`;
+  const paint = list => {
+    box.innerHTML = list.map(n => `<div class="term-item"><span class="term-date">${new Date(n.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span><span class="term-body"><a class="t-title" href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a></span></div>`).join('');
+  };
+  const read = async q => {
+    const rss = 'https://news.google.com/rss/search?hl=en-KE&gl=KE&ceid=KE:en&q=' + encodeURIComponent(q + ' when:60d');
+    const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss));
+    const data = await res.json();
+    if (data.status !== 'ok') throw new Error(data.message || 'Feed unavailable');
+    return data.items;
+  };
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  if (saved.length) paint(saved);
+  async function load(){
+    const results = await Promise.allSettled(queries.map(read));
+    const seen = new Map();
+    results.flatMap(r => r.status === 'fulfilled' ? r.value : []).forEach(i => {
+      const at = Date.parse(String(i.pubDate).replace(' ', 'T') + 'Z');
+      if (at && /^https:\/\//i.test(i.link)) seen.set(i.title, { title: i.title, link: i.link, at });
+    });
+    const list = [...seen.values()].sort((a, b) => b.at - a.at).slice(0, 8);
+    if (list.length) {
+      saved = list;
+      paint(list);
+      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+    } else if (!saved.length) {
+      box.innerHTML = note('News could not be loaded. Check the connection and reload.');
+    }
+  }
+  load();
+  setInterval(load, 30 * 60 * 1000);
+})();
+</script>
 </body>
 </html>
