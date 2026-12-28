@@ -1637,9 +1637,14 @@ html[data-motion="reduced"] :is(.mmenu,.mm-backdrop,.burger span){transition:non
           const provider = new GoogleAuthProvider();
           await signInWithPopup(auth, provider);
         } catch (err) {
-          signInErr.textContent = err?.code === 'auth/popup-closed-by-user'
-            ? 'Sign-in was cancelled.'
-            : 'Could not sign in — please try again.';
+          console.error('Results sign-in failed:', err);
+          const why = {
+            'auth/popup-closed-by-user': 'Sign-in was cancelled.',
+            'auth/popup-blocked': 'Your browser blocked the sign-in window. Allow pop-ups for this site, then try again.',
+            'auth/unauthorized-domain': `${location.hostname} is not an authorised domain in Firebase Authentication.`,
+            'auth/network-request-failed': 'No connection to Google. Check the internet and try again.'
+          };
+          signInErr.textContent = why[err?.code] || `Could not sign in (${err?.code || err?.message || 'unknown error'}).`;
         } finally {
           signInBtn.disabled = false;
           signInBtn.textContent = 'Sign in with Google';
