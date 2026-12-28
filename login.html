@@ -1286,6 +1286,8 @@
                 lastLogin: new Date().getTime()
               }));
 
+              const { linkResults } = await import('./js/resultsSignIn.js');
+              await linkResults({ idToken });
               closeEmailCheckModal();
               ecLoader.classList.remove('show');
               window.location.href = 'index.html';

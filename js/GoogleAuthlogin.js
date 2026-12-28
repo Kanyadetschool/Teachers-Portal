@@ -1,5 +1,6 @@
 import { authenticateTeacher, getTeacherByEmail, getPendingByEmail } from './authService.js';
 import { auth } from './firebaseConfig.js';
+import { linkResults } from './resultsSignIn.js';
 import {
     GoogleAuthProvider,
     signInWithPopup,
@@ -481,6 +482,7 @@ async function handleGoogleSignIn() {
         await hideScreenLoader();
 
         persistAuthState(currentUser);
+        await linkResults({ idToken: GoogleAuthProvider.credentialFromResult(result)?.idToken });
         window.location.href = 'index.html';
 
     } catch (error) {
@@ -545,6 +547,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
 
         resetBtn.style.display = 'none';
         persistAuthState(user);
+        await linkResults({ email: email.trim().toLowerCase(), password });
 
         const userName = user?.displayName ||
                         teacherData?.username ||
