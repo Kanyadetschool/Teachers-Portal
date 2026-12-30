@@ -277,7 +277,7 @@ export function initAuth() {
                 }
 
                 if (isPublicPage) {
-                    window.location.replace('index.html');
+                    window.location.replace('landing.html');
                     return;
                 }
 

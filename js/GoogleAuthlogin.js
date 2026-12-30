@@ -483,7 +483,7 @@ async function handleGoogleSignIn() {
 
         persistAuthState(currentUser);
         await linkResults({ idToken: GoogleAuthProvider.credentialFromResult(result)?.idToken });
-        window.location.href = 'index.html';
+        window.location.href = 'landing.html';
 
     } catch (error) {
         console.error('Google sign-in failed:', error);
@@ -571,7 +571,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
         });
 
         const redirectTimeout = setTimeout(() => {
-            window.location.href = 'index.html';
+            window.location.href = 'landing.html';
         }, 3000);
 
         successAnim.addEventListener('complete', () => {
@@ -579,7 +579,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
             notification.style.animation = 'slideOut 0.5s forwards';
             setTimeout(() => {
                 notification.remove();
-                window.location.href = 'index.html';
+                window.location.href = 'landing.html';
             }, 500);
         });
 
@@ -720,7 +720,7 @@ onAuthStateChanged(auth, async (user) => {
         if (existingTeacher && !isSuspended && hasAllowedRole) {
             persistAuthState(user);
             if (window.location.pathname.includes('login.html')) {
-                window.location.href = 'index.html';
+                window.location.href = 'landing.html';
             }
         } else if (pendingRequest) {
             // Legitimately awaiting admin approval - leave the session
